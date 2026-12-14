@@ -90,6 +90,7 @@ summary = open(joinpath(outdir, "summary.txt"), "a")
 @printf(summary, "# M = %d, delta = %d; energies without h0 = %.10f; J (cm-1) for H = -2J SA.SB\n", M, delta, ints.h0)
 
 for (k, thr) in enumerate(threshs)
+    global v0a                       # a script's top-level loop would otherwise make v0a a new (undefined) local
     tag = @sprintf("t%02d", k - 1)
     e0a, v0a = TPSChem.tpsci_ci(v0a, cluster_ops, clustered_ham, thresh_cipsi=thr, thresh_spin=thr, thresh_foi=thr / 10,
                                 ci_max_iter=150, ci_lindep_thresh=1e-12, conv_thresh=1e-6, max_iter=20, nbody=4,
