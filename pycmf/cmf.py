@@ -62,8 +62,10 @@ class CMF(lib.StreamObject):
         self.max_cycle       = 200
         self.max_stepsize    = 0.5      # max norm of an orbital rotation step
         self.lbfgs_memory    = 20
-        self.algorithm       = 'lbfgs'  # orbital optimizer: 'lbfgs', or 'newton' (trust-region Newton, see gen_g_hop)
+        self.algorithm       = 'lbfgs'  # orbital optimizer: 'lbfgs', 'newton' (trust-region Newton, see gen_g_hop) or
+                                        # 'newton-diis' (Newton steps extrapolated by DIIS, see _kernel_newton)
         self.max_cycle_cg    = 50       # Newton: conjugate-gradient iterations per step
+        self.diis_space      = 6        # newton-diis: number of Newton steps kept for the extrapolation
         self.chkfile         = None     # .npy file for the [doc, act, vir] orbitals after every iteration (restarts)
         self.zero_intra_rots = True     # rotations within a cluster are redundant for FCI
 
@@ -1153,7 +1155,7 @@ class CMF(lib.StreamObject):
             self.converged = np.linalg.norm(g) < self.conv_tol_grad and abs(de) < self.conv_tol
         return e, g
 
-    def _kernel_newton(self, log):
+    def _kernel_newton(self, log, diis=0):
         """
         Trust-region Newton orbital optimization, returns the energy and the orbital gradient
 
@@ -1161,6 +1163,17 @@ class CMF(lib.StreamObject):
         negative curvature, Steihaug), with H the orbital Hessian at fixed cluster RDMs from `gen_g_hop`; CMF-CI is
         converged at the new orbitals and the step is accepted if the energy goes down by at least a tenth of the
         decrease predicted by the quadratic model. The trust radius (at most `max_stepsize`) follows that ratio.
+
+        With `diis` > 0 (algorithm 'newton-diis') the last `diis` Newton steps s_i and the points p_i they were taken
+        from are kept, and the step tried first goes to sum_i c_i (p_i + s_i), with c minimizing |sum_i c_i s_i|
+        (sum_i c_i = 1): the Newton step is the error vector. This recovers what the Hessian at fixed cluster RDMs
+        leaves out (the response of the cluster states to the orbitals), which near convergence makes every
+        Newton step too short by a nearly constant factor and the convergence linear. Points and steps are
+        rotation generators in one orthonormal frame (the orbitals at the start), so the rotations within the
+        doubly occupied, virtual and cluster spaces that `_canonicalize_orbitals` makes between iterations do not
+        mix into them. Only full Newton steps (CG converged, not cut at the trust radius) enter the history; a
+        truncated step, or an extrapolated step that fails the acceptance test, clears it, and the plain Newton
+        step is taken instead.
         """
         C = self.get_mo_coeffs()
         nmo = C.shape[1]
@@ -1180,6 +1193,11 @@ class CMF(lib.StreamObject):
         radius = self.max_stepsize
         ratio = 1.0
         self.converged = np.linalg.norm(g) < self.conv_tol_grad
+        if diis:
+            S = self.mf.get_ovlp()
+            Q = C.copy()                    # the frame of the DIIS points and steps
+            p = np.zeros((nmo, nmo))        # current point: sum of the accepted steps, in that frame
+            hist_p, hist_s = [], []
         for it in range(1, self.max_cycle+1):
             if self.converged:
                 break
@@ -1190,8 +1208,27 @@ class CMF(lib.StreamObject):
             # its error, seen in the ratio of actual to predicted energy changes (the cluster-state response that
             # the Hessian leaves out makes the steps too short by a constant factor near convergence)
             eta = min(.5, max(np.sqrt(gnorm), .5*abs(1 - ratio)))
+            if diis:
+                U = Q.T @ S @ C             # current orbitals in the DIIS frame
+            tried_diis = not diis
             for trial in range(10):
                 s, hs, ncg, stop = _trust_region_cg(h_op, g, precond, radius, eta, self.max_cycle_cg)
+                kind = 'newton'
+                if not tried_diis:
+                    tried_diis = True
+                    if stop in ('converged', 'max_cycle_cg'):
+                        hist_p.append(p)
+                        hist_s.append(U @ unpack(s) @ U.T)
+                        del hist_p[:-diis], hist_s[:-diis]
+                        if len(hist_s) > 1:
+                            sd = _diis_extrapolate(hist_p, hist_s, U, mask)
+                            nd = np.linalg.norm(sd)
+                            if nd > self.max_stepsize:
+                                sd *= self.max_stepsize / nd
+                            s, hs, kind = sd, h_op(sd), 'diis %d' % len(hist_s)
+                    else:
+                        hist_p.clear()
+                        hist_s.clear()
                 de_model = np.dot(g, s) + .5*np.dot(s, hs)
                 self.set_mo_coeffs(C @ scipy.linalg.expm(unpack(s)))
                 vcore = self.get_core_veff()
@@ -1204,8 +1241,13 @@ class CMF(lib.StreamObject):
                     g_new, h_op_new, h_diag_new = self.gen_g_hop(vcore)
                     if ratio > .1 or np.linalg.norm(g_new) < gnorm:
                         break
-                log.info('ooCMF step rejected: |s| = %.3e  dE = %.3e  predicted %.3e', np.linalg.norm(s), e_new - e, de_model)
-                radius = .25 * np.linalg.norm(s)
+                log.info('ooCMF %s step rejected: |s| = %.3e  dE = %.3e  predicted %.3e', kind, np.linalg.norm(s),
+                         e_new - e, de_model)
+                if kind == 'newton':
+                    radius = .25 * np.linalg.norm(s)
+                else:                       # back to the plain Newton step, history cleared
+                    hist_p.clear()
+                    hist_s.clear()
             else:
                 log.warn('ooCMF trust region collapsed')
                 self.set_mo_coeffs(C)
@@ -1213,16 +1255,19 @@ class CMF(lib.StreamObject):
                 e = self.cmf_ci(self._active_eris(), vcore)
                 break
             snorm = np.linalg.norm(s)
-            if ratio > .75 and snorm > .8*radius:
-                radius = min(2*radius, self.max_stepsize)
-            elif ratio < .25:
-                radius = .5*snorm
+            if kind == 'newton':
+                if ratio > .75 and snorm > .8*radius:
+                    radius = min(2*radius, self.max_stepsize)
+                elif ratio < .25:
+                    radius = .5*snorm
+            if diis:
+                p = p + U @ unpack(s) @ U.T
             de = e_new - e
             C, e, g, h_op, h_diag = self.get_mo_coeffs(), e_new, g_new, h_op_new, h_diag_new
             if self.chkfile:
                 np.save(self.chkfile, C)
-            log.info('ooCMF iter %3d  E = %.12f  dE = %.3e  |g| = %.3e  |step| = %.3e  ratio %.2f  CG %d (%s)  %.0f s',
-                     it, e, de, np.linalg.norm(g), snorm, ratio, ncg, stop, logger.perf_counter() - t0)
+            log.info('ooCMF iter %3d  E = %.12f  dE = %.3e  |g| = %.3e  |step| = %.3e  ratio %.2f  CG %d (%s)  %s  %.0f s',
+                     it, e, de, np.linalg.norm(g), snorm, ratio, ncg, stop, kind, logger.perf_counter() - t0)
             self.converged = np.linalg.norm(g) < self.conv_tol_grad and abs(de) < self.conv_tol
         return e, g
 
@@ -1248,8 +1293,10 @@ class CMF(lib.StreamObject):
             e, g = self._kernel_lbfgs(log)
         elif self.algorithm == 'newton':
             e, g = self._kernel_newton(log)
+        elif self.algorithm == 'newton-diis':
+            e, g = self._kernel_newton(log, diis=max(2, self.diis_space))
         else:
-            raise ValueError("algorithm must be 'lbfgs' or 'newton'")
+            raise ValueError("algorithm must be 'lbfgs', 'newton' or 'newton-diis'")
 
         if self.converged:
             log.note('ooCMF converged  E = %.12f', e)
@@ -1757,6 +1804,26 @@ def _half_transform(eri1, C) -> np.ndarray:
         out.ctypes.data_as(ctypes.c_void_p), eri1.ctypes.data_as(ctypes.c_void_p), C.ctypes.data_as(ctypes.c_void_p),
         ctypes.c_int(naux), ctypes.c_int(nao), (ctypes.c_int*4)(0, ncol, 0, nao), lib.c_null_ptr(), ctypes.c_int(0))
     return out
+
+
+def _diis_extrapolate(hist_p, hist_s, U, mask):
+    """
+    DIIS on Newton steps: c minimizing |sum_i c_i s_i| with sum_i c_i = 1, the point sum_i c_i (p_i + s_i), and the
+    step to it from the current point hist_p[-1], as nonredundant rotations of the current orbitals (frame U)
+    """
+    n = len(hist_s)
+    B = np.zeros((n+1, n+1))
+    for i in range(n):
+        for j in range(i+1):
+            B[i, j] = B[j, i] = np.vdot(hist_s[i], hist_s[j])
+    B[:n, :n] /= max(np.max(np.diag(B[:n, :n])), 1e-300)
+    B[n, :n] = B[:n, n] = -1
+    rhs = np.zeros(n+1)
+    rhs[n] = -1
+    c = np.linalg.lstsq(B, rhs, rcond=1e-14)[0][:n]
+    target = sum(ci * (pi + si) for ci, pi, si in zip(c, hist_p, hist_s))
+    K = U.T @ (target - hist_p[-1]) @ U
+    return K[mask]
 
 
 def _trust_region_cg(h_op, g, precond, radius, rtol, max_cycle):
