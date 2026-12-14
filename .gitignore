@@ -110,3 +110,9 @@ ENV/
 
 # work directories of ao_cmf_200_active.ipynb
 polyene_C*/
+
+# run directories of examples/cr2_32e38o (integrals, TPSCI and PT1 runs)
+examples/cr2_32e38o/svp/
+examples/cr2_32e38o/tzvp/
+examples/cr2_32e38o/*/M[0-9]*/
+examples/cr2_32e38o/*/PT1_M[0-9]*/
