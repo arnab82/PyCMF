@@ -64,3 +64,20 @@ RDMs of the four spin states (`rdms_t02.npz`, 14,083 configurations), grid level
 | tM06L | -32.29 |
 | tPBE0 | -32.17 |
 | MC23 | -33.57 |
+
+## M scan at 6e-4 (queue_svp.sh), J / cm-1
+
+Same integrals (`cmf_32e38o.npz`) for every M, thresholds 1e-3, 8e-4, 6e-4, PT2 at 6e-4 only.
+
+| | M = 10 | M = 25 | M = 50 |
+|---|---|---|---|
+| configurations | 2,205 | 6,824 | 14,083 |
+| TPSCI var | -20.29 | -23.71 | -22.84 |
+| TPSCI + PT2 | -20.86 | -25.94 | -25.56 |
+| TPSCI-PDFT (12 functionals) | -25.6 to -30.7 | | -32.2 to -38.2 |
+| PT1-cMF <H> | -16.80 | | |
+| PT1-cMF ref + E2 | -10.95 | | |
+| PT1-cMF-PDFT (12 functionals) | -14.4 to -19.0 | | |
+
+M = 75 was killed for lack of memory (14 GB of the 15 GB container) while building the cluster operators,
+before TPSCI (`tpsci_M75_oom.log`).
