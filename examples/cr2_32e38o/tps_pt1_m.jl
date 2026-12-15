@@ -10,7 +10,8 @@
 # first-order interacting space of TPSChem with the reference space projected out (as tps_pt1_cluster_rdms.jl).
 #
 # Settings (environment variables): TPSPT1_M (50), TPSPT1_DELTA (3, as tpsci_m.jl), TPSPT1_THRESH_FOI (1e-5),
-# TPSPT1_NBODY (4), TPSPT1_NROOTS (4), TPSPT1_SHIFT (0, level shift of the denominators).
+# TPSPT1_NBODY (4), TPSPT1_NROOTS (4), TPSPT1_SHIFT (0, level shift of the denominators), TPSPT1_BASES (cluster_bases.jld2
+# of a tpsci_m.jl run with the same M and delta: reused instead of rediagonalizing the clusters).
 #
 # Output in the directory (second argument): rdms_pt1.npz with energies (R,) = E(reference) + h0, e2a (R,) = E2,
 # s2 (R,) of psi0 + psi1, dm1 (n, n, R), dm2 (n, n, n, n, R) spin-free of the normalized psi0 + psi1,
@@ -21,6 +22,7 @@ using TPSChem.QCBase
 using TPSChem.InCoreIntegrals
 using TPSChem.RDM
 using NPZ
+using JLD2
 using Printf
 using LinearAlgebra
 using StaticArrays
@@ -48,8 +50,15 @@ nel = sum(sum(f) for f in init_fspace.config)
         nclus, [length(c) for c in clusters], nel, n, init_fspace, M, delta, nroots, thresh_foi, nbody)
 flush(stdout)
 
-@time cluster_bases = TPSChem.compute_cluster_eigenbasis_spin(ints, clusters, d1, [delta for i in 1:nclus], init_fspace,
-                                                              max_roots=M, verbose=0)
+# TPSPT1_BASES: cluster_bases.jld2 of a tpsci_m.jl run with the same M and delta, to skip the cluster diagonalizations
+bases_file = get(ENV, "TPSPT1_BASES", "")
+if !isempty(bases_file) && isfile(bases_file) && load(bases_file, "M") == M && load(bases_file, "delta") == delta
+    cluster_bases = load(bases_file, "cluster_bases")
+    @printf(" cluster bases from %s\n", bases_file)
+else
+    @time cluster_bases = TPSChem.compute_cluster_eigenbasis_spin(ints, clusters, d1, [delta for i in 1:nclus],
+                                                                  init_fspace, max_roots=M, verbose=0)
+end
 clustered_ham = TPSChem.extract_ClusteredTerms(ints, clusters)
 @time cluster_ops = TPSChem.compute_cluster_ops(cluster_bases, ints)
 TPSChem.add_cmf_operators!(cluster_ops, cluster_bases, ints, d1.a, d1.b)

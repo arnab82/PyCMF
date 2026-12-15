@@ -10,7 +10,8 @@
 #   TPSCI_NROOTS     roots (4: the S = 0..3 ladder of two S = 3/2)
 #   TPSCI_THRESHS    thresh_cipsi schedule, comma separated (1e-3,8e-4,6e-4,4e-4,2e-4); thresh_spin = thresh_cipsi,
 #                    thresh_foi = thresh_cipsi / 10, as the Faraday run
-#   TPSCI_PT2        1: PT2 correction after each threshold (compute_pt2_energy), 0: skip (1)
+#   TPSCI_PT2        1: PT2 correction after each threshold (compute_pt2_energy), 0: skip (1); a rerun with 1 in
+#                    the directory of a run with 0 adds PT2 to the saved states (and rewrites their RDM files)
 #   TPSCI_RDMS       all | last | none: thresholds whose RDMs are computed (all)
 #   TPSCI_MAX_MEM_CI GB for the dense CI Hamiltonian in tpsci_ci (20). Beyond it tpsci_ci switches to TPSChem's
 #                    matrix-free Davidson, which is very slow for ~1e5 configurations: the Faraday run used 700
@@ -101,13 +102,30 @@ summary = open(joinpath(outdir, "summary.txt"), "a")
 for (k, thr) in enumerate(threshs)
     global v0a                       # a script's top-level loop would otherwise make v0a a new (undefined) local
     tag = @sprintf("t%02d", k - 1)
-    e0a, v0a = TPSChem.tpsci_ci(v0a, cluster_ops, clustered_ham, thresh_cipsi=thr, thresh_spin=thr, thresh_foi=thr / 10,
-                                ci_max_iter=150, ci_lindep_thresh=1e-12, conv_thresh=1e-6, max_iter=20, nbody=4,
-                                max_mem_ci=max_mem_ci)
-    s2 = TPSChem.compute_expectation_value_parallel(v0a, cluster_ops, S2op)
-    s2 = [x isa Number ? x : 0.0 for x in (s2 isa AbstractMatrix ? diag(s2) : s2)]
-    e2a = do_pt2 ? TPSChem.compute_pt2_energy(v0a, cluster_ops, clustered_ham) : zeros(nroots)
-    jldsave(joinpath(outdir, "tpsci_$tag.jld2"); v0a, e0a, e2a, s2, thresh=thr, M, delta)
+    # checkpoints, so that an interrupted run resumes: tpsci_tNN_var.jld2 right after the variational step,
+    # tpsci_tNN.jld2 with <S^2> and PT2 (pt2 = whether PT2 was computed), rdms_tNN.npz
+    varfile, fullfile = joinpath(outdir, "tpsci_$(tag)_var.jld2"), joinpath(outdir, "tpsci_$tag.jld2")
+    full = isfile(fullfile) ? load(fullfile) : nothing
+    if full !== nothing && (get(full, "pt2", true) || !do_pt2)
+        v0a, e0a, e2a, s2 = full["v0a"], full["e0a"], full["e2a"], full["s2"]
+        @printf(" threshold %.1e: state, <S^2> and PT2 from %s\n", thr, fullfile)
+    else
+        if full !== nothing
+            v0a, e0a = full["v0a"], full["e0a"]
+        elseif isfile(varfile)
+            v0a, e0a = load(varfile, "v0a"), load(varfile, "e0a")
+            @printf(" threshold %.1e: variational state from %s\n", thr, varfile)
+        else
+            e0a, v0a = TPSChem.tpsci_ci(v0a, cluster_ops, clustered_ham, thresh_cipsi=thr, thresh_spin=thr,
+                                        thresh_foi=thr / 10, ci_max_iter=150, ci_lindep_thresh=1e-12, conv_thresh=1e-6,
+                                        max_iter=20, nbody=4, max_mem_ci=max_mem_ci)
+            jldsave(varfile; v0a, e0a, thresh=thr, M, delta)
+        end
+        s2 = TPSChem.compute_expectation_value_parallel(v0a, cluster_ops, S2op)
+        s2 = [x isa Number ? x : 0.0 for x in (s2 isa AbstractMatrix ? diag(s2) : s2)]
+        e2a = do_pt2 ? TPSChem.compute_pt2_energy(v0a, cluster_ops, clustered_ham) : zeros(nroots)
+        jldsave(fullfile; v0a, e0a, e2a, s2, thresh=thr, M, delta, pt2=do_pt2)
+    end
     j_var, j_pt2 = fit_j(collect(e0a), s2), fit_j(collect(e0a) .+ collect(e2a), s2)
     @printf(" threshold %.1e: %d configurations; E(var) %s; <S^2> %s; J(var) = %.2f, J(var+PT2) = %.2f cm-1\n",
             thr, length(v0a), round.(collect(e0a) .+ ints.h0, digits=8), round.(s2, digits=3), j_var, j_pt2)
@@ -117,6 +135,10 @@ for (k, thr) in enumerate(threshs)
     flush(summary); flush(stdout)
 
     (rdm_mode == "all" || (rdm_mode == "last" && k == length(threshs))) || continue
+    if isfile(joinpath(outdir, "rdms_$tag.npz")) && !(do_pt2 && full !== nothing && !get(full, "pt2", true))
+        @printf(" %s exists\n", joinpath(outdir, "rdms_$tag.npz"))
+        continue
+    end
     @time dm2 = intercluster_2rdm(v0a, cluster_ops, offsets)
     @time oncluster_2rdm!(dm2, v0a, cluster_bases, offsets)
     dm1 = cat([sum(dm2[:, q, :, q, r] for q in 1:n) / (nel - 1) for r in 1:nroots]..., dims=3)
