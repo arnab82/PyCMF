@@ -60,12 +60,21 @@ nel = sum(sum(f) for f in init_fspace.config)
         nclus, [length(c) for c in clusters], nel, n, init_fspace, M, delta, nroots, threshs, max_mem_ci)
 flush(stdout)
 
-@time cluster_bases = TPSChem.compute_cluster_eigenbasis_spin(ints, clusters, d1, [delta for i in 1:nclus], init_fspace,
-                                                              max_roots=M, verbose=1)
+# cluster bases: reused from an earlier (interrupted) run in the same directory with the same M and delta, so that a
+# restart skips the cluster diagonalizations and keeps the basis that any saved state refers to
+bases_file = joinpath(outdir, "cluster_bases.jld2")
+saved = isfile(bases_file) ? load(bases_file) : nothing
+if saved !== nothing && saved["M"] == M && saved["delta"] == delta
+    cluster_bases = saved["cluster_bases"]
+    @printf(" cluster bases from %s\n", bases_file)
+else
+    @time cluster_bases = TPSChem.compute_cluster_eigenbasis_spin(ints, clusters, d1, [delta for i in 1:nclus], init_fspace,
+                                                                  max_roots=M, verbose=1)
+    jldsave(bases_file; cluster_bases, clusters, init_fspace, ints, M, delta)
+end
 clustered_ham = TPSChem.extract_ClusteredTerms(ints, clusters)
 @time cluster_ops = TPSChem.compute_cluster_ops(cluster_bases, ints)
 TPSChem.add_cmf_operators!(cluster_ops, cluster_bases, ints, d1.a, d1.b)
-jldsave(joinpath(outdir, "cluster_bases.jld2"); cluster_bases, clusters, init_fspace, ints, M, delta)
 offsets = cumsum([0; [length(c) for c in clusters[1:end-1]]])
 
 """J of H = -2J S_A.S_B from E(S) = E0 - J S(S+1), S from the roots' <S^2> (lowest root of each S)"""
