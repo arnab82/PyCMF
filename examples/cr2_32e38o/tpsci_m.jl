@@ -13,6 +13,7 @@
 #   TPSCI_PT2        1: PT2 correction after each threshold (compute_pt2_energy), 0: skip (1); a rerun with 1 in
 #                    the directory of a run with 0 adds PT2 to the saved states (and rewrites their RDM files)
 #   TPSCI_RDMS       all | last | none: thresholds whose RDMs are computed (all)
+#   TPSCI_PT2_LAST   1: with TPSCI_PT2=1, PT2 only at the last threshold of the schedule (0)
 #   TPSCI_MAX_MEM_CI GB for the dense CI Hamiltonian in tpsci_ci (20). Beyond it tpsci_ci switches to TPSChem's
 #                    matrix-free Davidson, which is very slow for ~1e5 configurations: the Faraday run used 700
 #                    (97k configurations at 2e-4 need a 76 GB dense H)
@@ -44,7 +45,8 @@ M = parse(Int, get(ENV, "TPSCI_M", "100"))
 delta = parse(Int, get(ENV, "TPSCI_DELTA", "3"))
 nroots = parse(Int, get(ENV, "TPSCI_NROOTS", "4"))
 threshs = parse.(Float64, split(get(ENV, "TPSCI_THRESHS", "1e-3,8e-4,6e-4,4e-4,2e-4"), ","))
-do_pt2 = get(ENV, "TPSCI_PT2", "1") == "1"
+do_pt2_all = get(ENV, "TPSCI_PT2", "1") == "1"
+pt2_last = get(ENV, "TPSCI_PT2_LAST", "0") == "1"
 rdm_mode = get(ENV, "TPSCI_RDMS", "all")
 max_mem_ci = parse(Float64, get(ENV, "TPSCI_MAX_MEM_CI", "20"))
 const CM = 219474.6313705
@@ -102,6 +104,7 @@ summary = open(joinpath(outdir, "summary.txt"), "a")
 for (k, thr) in enumerate(threshs)
     global v0a                       # a script's top-level loop would otherwise make v0a a new (undefined) local
     tag = @sprintf("t%02d", k - 1)
+    do_pt2 = do_pt2_all && (!pt2_last || k == length(threshs))
     # checkpoints, so that an interrupted run resumes: tpsci_tNN_var.jld2 right after the variational step,
     # tpsci_tNN.jld2 with <S^2> and PT2 (pt2 = whether PT2 was computed), rdms_tNN.npz
     varfile, fullfile = joinpath(outdir, "tpsci_$(tag)_var.jld2"), joinpath(outdir, "tpsci_$tag.jld2")

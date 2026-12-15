@@ -1,5 +1,5 @@
 #!/bin/bash
-# The def2-SVP M study of results_svp/: TPSCI (to the 6e-4 threshold, with PT2), PT1-cMF in the same cluster states,
+# The def2-SVP M study of results_svp/: TPSCI (to the 6e-4 threshold, PT2 at 6e-4 only), PT1-cMF in the same cluster states,
 # and PDFT on the 6e-4 TPSCI RDMs and the PT1-cMF RDMs, for each M. Every step is skipped when its output exists, so
 # after an interruption the same command continues where it stopped.
 #
@@ -10,7 +10,7 @@ cd "$here"
 : "${TPSCHEM:?set TPSCHEM to the TPSChem.jl directory}"
 Ms=${1:-"10 25 50 75"}
 jl() { JULIA_PKG_SERVER="" julia --heap-size-hint=${HEAP:-11G} --project="$TPSCHEM" -t ${THREADS:-4} "$@"; }
-export TPSCI_THRESHS=1e-3,8e-4,6e-4 TPSCI_MAX_MEM_CI=4 TPSCI_PT2=1
+export TPSCI_THRESHS=1e-3,8e-4,6e-4 TPSCI_MAX_MEM_CI=4 TPSCI_PT2=1 TPSCI_PT2_LAST=1   # PT2 at 6e-4 only
 pdft() {   # pdft <rdm file>
     [ -f "${1%.npz}_pdft.json" ] && return 0
     python3 -u tpsci_pdft.py svp "$1" --max-memory 12000 >> "$(dirname "$1")/pdft.log" 2>&1
