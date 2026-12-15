@@ -13,6 +13,8 @@ here=$(cd "$(dirname "$0")" && pwd)
 : "${TPSCHEM:?set TPSCHEM to the TPSChem.jl directory}"
 JULIA=${JULIA:-julia}
 THREADS=${THREADS:-auto}
+# the RDMs for PDFT are taken at the same final threshold for every M
+export TPSCI_THRESHS=${TPSCI_THRESHS:-1e-3,8e-4,6e-4}
 for M in $Ms; do
     out="$dir/M$M"
     mkdir -p "$out"
