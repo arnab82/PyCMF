@@ -39,3 +39,24 @@ E(ooCMF) = -3344.2845173020 Eh, |g| = 6.5e-5. The remaining energy change per it
 
 Part 1 was killed for lack of memory (14 GB of 15) while building the Hamiltonian at 4e-4 (17,858 configurations);
 part 2 continues from the saved 6e-4 state with `julia --heap-size-hint=11G` and `TPSCI_MAX_MEM_CI=4`.
+
+**Final threshold for PDFT: 6e-4 for every M** (`run_m_scan.sh` default `TPSCI_THRESHS=1e-3,8e-4,6e-4`). The M = 50
+run was stopped at 4e-4 once that was decided.
+
+## TPSCI-PDFT, M = 50, threshold 6e-4
+
+RDMs of the four spin states (`rdms_t02.npz`, 14,083 configurations), grid level 3, density-fitted integrals
+(`pdft_M50_t02.json`, `pdft_summary.csv`). J in cm-1 for H = -2J S_A.S_B; experiment -66.
+
+| method | J |
+|---|---|
+| TPSCI (variational) | -22.84 |
+| RDM energy, DF integrals (check) | -22.87 |
+| tLDA / ftLDA | -37.61 / -38.15 |
+| tPBE / ftPBE | -35.26 / -35.07 |
+| tBLYP / ftBLYP | -34.35 / -35.28 |
+| trevPBE / ftrevPBE | -34.73 / -34.22 |
+| tOPBE | -32.75 |
+| tM06L | -32.29 |
+| tPBE0 | -32.17 |
+| MC23 | -33.57 |

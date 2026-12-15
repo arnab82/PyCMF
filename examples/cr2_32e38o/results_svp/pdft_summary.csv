@@ -1,0 +1,2 @@
+file,M,thresh,ncfg,j_tpsci_var,j_tpsci_pt2,j_rdm_df,j_pdft_tLDA,j_pdft_ftLDA,j_pdft_tPBE,j_pdft_ftPBE,j_pdft_tBLYP,j_pdft_ftBLYP,j_pdft_trevPBE,j_pdft_ftrevPBE,j_pdft_tOPBE,j_pdft_tM06L,j_pdft_tPBE0,j_pdft_MC23
+svp/M50/rdms_t02.npz,50,0.0006,14083,-22.8402,-22.8402,-22.8681,-37.6117,-38.1505,-35.2649,-35.0723,-34.3518,-35.2848,-34.7311,-34.2203,-32.7513,-32.2902,-32.1657,-33.5673

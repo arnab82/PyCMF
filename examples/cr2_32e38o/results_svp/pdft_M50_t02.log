@@ -1,0 +1,3 @@
+[    31 s] def2-svp, (32e, 38o), 12 functionals
+[   811 s] svp/M50/rdms_t02.npz: M 50 thresh 0.0006 ncfg 14083  J(TPSCI) -22.84  J(+PT2) -22.84  J(PDFT) tLDA -37.61 ftLDA -38.15 tPBE -35.26 ftPBE -35.07 tBLYP -34.35 ftBLYP -35.28 trevPBE -34.73 ftrevPBE -34.22 tOPBE -32.75 tM06L -32.29 tPBE0 -32.17 MC23 -33.57
+[   811 s] appended 1 rows to svp/pdft_summary.csv
