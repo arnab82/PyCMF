@@ -10,10 +10,10 @@ cd "$here"
 : "${TPSCHEM:?set TPSCHEM to the TPSChem.jl directory}"
 Ms=${1:-"10 25 50 75"}
 jl() { JULIA_PKG_SERVER="" julia --heap-size-hint=${HEAP:-11G} --project="$TPSCHEM" -t ${THREADS:-4} "$@"; }
-export TPSCI_THRESHS=1e-3,8e-4,6e-4 TPSCI_MAX_MEM_CI=4 TPSCI_PT2=1 TPSCI_PT2_LAST=1   # PT2 at 6e-4 only
+export TPSCI_THRESHS=1e-3,8e-4,6e-4 TPSCI_MAX_MEM_CI=${TPSCI_MAX_MEM_CI:-4} TPSCI_PT2=1 TPSCI_PT2_LAST=1   # PT2 at 6e-4 only
 pdft() {   # pdft <rdm file>
     [ -f "${1%.npz}_pdft.json" ] && return 0
-    python3 -u tpsci_pdft.py svp "$1" --max-memory 12000 >> "$(dirname "$1")/pdft.log" 2>&1
+    python3 -u tpsci_pdft.py svp "$1" --max-memory ${PDFT_MEM:-12000} >> "$(dirname "$1")/pdft.log" 2>&1
 }
 for M in $Ms; do
     d=svp/M$M
