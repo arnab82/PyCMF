@@ -31,11 +31,15 @@ E(ooCMF) = -3344.2845173020 Eh, |g| = 6.5e-5. The remaining energy change per it
 `TPSCI_M=50 TPSCI_PT2=0`, thresholds 1e-3, 8e-4, 6e-4, 4e-4, 2e-4, 4 roots (S = 0, 1, 2, 3). J for H = -2J S_A.S_B
 (experiment -66 cm-1). Summary in `tpsci_M50_summary.txt`, log in `tpsci_M50_part*.log`.
 
-| threshold | configurations | E(S=0) / Eh | J(var) / cm-1 |
-|---|---|---|---|
-| 1e-3 | 7,304 | -3344.3012305119 | -21.32 |
-| 8e-4 | 7,665 | -3344.3013340460 | -21.14 |
-| 6e-4 | 14,083 | -3344.3028424962 | -22.84 |
+| threshold | configurations | E(S=0) / Eh | J(var) / cm-1 | E2(S=0) / Eh | J(var+PT2) / cm-1 |
+|---|---|---|---|---|---|
+| 1e-3 | 7,304 | -3344.3012305119 | -21.32 | -0.0037982 | -25.11 |
+| 8e-4 | 7,665 | -3344.3013340460 | -21.14 | — | — |
+| 6e-4 | 14,083 | -3344.3028424962 | -22.84 | -0.0025658 | -25.56 |
+
+PT2 (Hcmf as H0) was added afterwards to the saved states. The study uses PT2 at the final 6e-4 threshold only
+(`TPSCI_PT2_LAST=1`); 1e-3 had been done before that was decided, 8e-4 was skipped. Logs `tpsci_M50_pt2_t00.log`,
+`tpsci_M50_pt2_t02.log`.
 
 Part 1 was killed for lack of memory (14 GB of 15) while building the Hamiltonian at 4e-4 (17,858 configurations);
 part 2 continues from the saved 6e-4 state with `julia --heap-size-hint=11G` and `TPSCI_MAX_MEM_CI=4`.

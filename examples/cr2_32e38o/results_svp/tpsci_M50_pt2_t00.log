@@ -1,0 +1,839 @@
+ 5 clusters [10, 10, 6, 6, 6], (32e, 38o), reference FockConfig{5}(((5, 2), (2, 5), (3, 3), (3, 3), (3, 3)))
+ M = 50, delta = 3, roots = 4, thresholds [0.001, 0.0008, 0.0006], max_mem_ci 4 GB
+ cluster bases from svp/M50/cluster_bases.jld2
+ Remove duplicates
+ Number of terms reduced from  2525 to  1105
+IDX001:DIM1048576:001|002|003|004|005|006|007|008|009|010|
+IDX002:DIM1048576:011|012|013|014|015|016|017|018|019|020|
+IDX003:DIM4096:021|022|023|024|025|026|
+IDX004:DIM4096:027|028|029|030|031|032|
+IDX005:DIM4096:033|034|035|036|037|038|
+369.138946 seconds (6.55 G allocations: 392.186 GiB, 18.74% gc time, 11.52% compilation time)
+FockConfig{5}(((5, 2), (2, 5), (3, 3), (3, 3), (3, 3)))
+FockConfig{5}(((4, 3), (3, 4), (3, 3), (3, 3), (3, 3)))
+FockConfig{5}(((3, 4), (4, 3), (3, 3), (3, 3), (3, 3)))
+FockConfig{5}(((2, 5), (5, 2), (3, 3), (3, 3), (3, 3)))
+
+ |== Tensor Product State CI =======================================
+ Hamiltonian matrix dimension =     4: 
+ Build full Hamiltonian matrix with dimension:       0.416628 seconds (340.77 k allocations: 22.891 MiB, 291.21% compilation time)
+ Now diagonalize
+ Diagonalization time:                               0.002493 seconds
+ Compute S2 expectation values:                      0.375218 seconds (196.66 k allocations: 13.134 MiB, 214.25% compilation time)
+  Root       Energy           S2
+     1 -207.58953640  12.00000000
+     2 -207.58918765   6.00000000
+     3 -207.58895515   2.00000000
+     4 -207.58883890   0.00000000
+ ==================================================================|
+
+ |..................................do batched PT2......................................
+ thresh_foi    :1.0e-9
+ prescreen     :true
+ H0            :Hcmf
+ nbody         :4
+ Norms of input states:
+   1.00000000
+   1.00000000
+   1.00000000
+   1.00000000
+ Compute <0|H0|0>:                                   0.195549 seconds (8.07 M allocations: 245.760 MiB, 23.23% gc time)
+ Compute <0|H|0>:                                   34.008429 seconds (380.85 M allocations: 10.794 GiB, 6.37% gc time, 3.59% compilation time)
+ Number of jobs:    38069
+ Number of threads: 4
+   |----------------------------------------------------------------------------------------------------|
+   |0%                                                                                              100%|
+   |---------------------------------------------------------------------------------------------------|
+ Time spent computing E2       3530.4 (s)
+  Root         E(0)         E(2)
+     1 -207.60534911 -207.60914732
+     2 -207.60515944 -207.60892385
+     3 -207.60477411 -207.60847066
+     4 -207.60418413 -207.60777514
+ ......................................................................................|
+ threshold 1.0e-03: 7304 configurations; E(var) [-3344.30123051, -3344.30104084, -3344.30065551, -3344.30006554]; <S^2> [0.001, 2.0, 6.0, 12.0]; J(var) = -21.32, J(var+PT2) = -25.11 cm-1
+ inter-cluster 2RDM: 620 cluster combinations, 4 channels, 4 threads
+  2RDM    1/620  clusters (4,1,1,1)  0.5 s  elapsed 0:00:02  left ~0:24:47
+  2RDM    2/620  clusters (5,1,1,1)  0.8 s  elapsed 0:00:02  left ~0:13:40
+  2RDM    3/620  clusters (3,1,1,1)  0.8 s  elapsed 0:00:02  left ~0:09:05
+  2RDM    4/620  clusters (1,3,1,1)  0.3 s  elapsed 0:00:02  left ~0:07:36
+  2RDM    5/620  clusters (2,2,1,1)  0.3 s  elapsed 0:00:02  left ~0:06:04
+  2RDM    6/620  clusters (2,1,1,1)  1.2 s  elapsed 0:00:03  left ~0:05:07
+  2RDM    7/620  clusters (3,3,1,1)  0.1 s  elapsed 0:00:03  left ~0:04:23
+  2RDM    8/620  clusters (4,4,1,1)  0.1 s  elapsed 0:00:03  left ~0:03:53
+  2RDM    9/620  clusters (5,5,1,1)  0.0 s  elapsed 0:00:03  left ~0:03:30
+  2RDM   10/620  clusters (1,4,1,1)  0.2 s  elapsed 0:00:03  left ~0:03:13
+  2RDM   11/620  clusters (1,5,1,1)  0.2 s  elapsed 0:00:03  left ~0:02:58
+  2RDM   12/620  clusters (1,2,1,1)  0.7 s  elapsed 0:00:03  left ~0:02:49
+  2RDM   13/620  clusters (1,1,2,1)  0.6 s  elapsed 0:00:03  left ~0:02:50
+  2RDM   14/620  clusters (1,1,3,1)  0.2 s  elapsed 0:00:03  left ~0:02:47
+  2RDM   15/620  clusters (2,2,2,1)  0.6 s  elapsed 0:00:03  left ~0:02:40
+  2RDM   16/620  clusters (3,1,3,1)  0.4 s  elapsed 0:00:04  left ~0:02:40
+  2RDM   17/620  clusters (3,3,3,1)  0.1 s  elapsed 0:00:04  left ~0:02:34
+  2RDM   18/620  clusters (2,1,2,1)  1.4 s  elapsed 0:00:04  left ~0:02:31
+  2RDM   19/620  clusters (1,1,4,1)  0.2 s  elapsed 0:00:04  left ~0:02:24
+  2RDM   20/620  clusters (1,3,3,1)  0.6 s  elapsed 0:00:04  left ~0:02:18
+  2RDM   21/620  clusters (4,4,4,1)  0.1 s  elapsed 0:00:04  left ~0:02:15
+  2RDM   22/620  clusters (1,2,2,1)  1.6 s  elapsed 0:00:04  left ~0:02:10
+  2RDM   23/620  clusters (4,1,4,1)  0.4 s  elapsed 0:00:04  left ~0:02:07
+  2RDM   24/620  clusters (1,1,5,1)  0.2 s  elapsed 0:00:04  left ~0:02:03
+  2RDM   25/620  clusters (5,5,5,1)  0.1 s  elapsed 0:00:05  left ~0:02:00
+  2RDM   26/620  clusters (5,1,5,1)  0.4 s  elapsed 0:00:05  left ~0:01:58
+  2RDM   27/620  clusters (1,4,4,1)  0.7 s  elapsed 0:00:05  left ~0:01:54
+  2RDM   28/620  clusters (1,5,5,1)  0.6 s  elapsed 0:00:05  left ~0:01:57
+  2RDM   29/620  clusters (1,1,1,2)  0.6 s  elapsed 0:00:05  left ~0:01:56
+  2RDM   30/620  clusters (1,1,2,2)  0.2 s  elapsed 0:00:05  left ~0:01:56
+  2RDM   31/620  clusters (2,2,1,2)  0.6 s  elapsed 0:00:06  left ~0:01:56
+  2RDM   32/620  clusters (2,1,2,2)  0.6 s  elapsed 0:00:06  left ~0:02:00
+  2RDM   33/620  clusters (1,2,1,2)  1.3 s  elapsed 0:00:06  left ~0:01:56
+  2RDM   34/620  clusters (2,1,1,2)  1.5 s  elapsed 0:00:06  left ~0:01:55
+  2RDM   35/620  clusters (3,2,2,2)  0.2 s  elapsed 0:00:06  left ~0:01:52
+  2RDM   36/620  clusters (4,2,2,2)  0.2 s  elapsed 0:00:06  left ~0:01:49
+  2RDM   37/620  clusters (1,2,2,2)  0.6 s  elapsed 0:00:06  left ~0:01:47
+  2RDM   38/620  clusters (3,3,2,2)  0.1 s  elapsed 0:00:06  left ~0:01:44
+  2RDM   39/620  clusters (4,4,2,2)  0.0 s  elapsed 0:00:06  left ~0:01:42
+  2RDM   40/620  clusters (5,2,2,2)  0.2 s  elapsed 0:00:06  left ~0:01:39
+  2RDM   41/620  clusters (5,5,2,2)  0.1 s  elapsed 0:00:06  left ~0:01:38
+  2RDM   42/620  clusters (2,3,2,2)  0.2 s  elapsed 0:00:06  left ~0:01:35
+  2RDM   43/620  clusters (2,4,2,2)  0.2 s  elapsed 0:00:07  left ~0:01:34
+  2RDM   44/620  clusters (2,5,2,2)  0.2 s  elapsed 0:00:07  left ~0:01:32
+  2RDM   45/620  clusters (2,2,3,2)  0.2 s  elapsed 0:00:07  left ~0:01:31
+  2RDM   46/620  clusters (3,3,3,2)  0.1 s  elapsed 0:00:07  left ~0:01:29
+  2RDM   47/620  clusters (3,2,3,2)  0.4 s  elapsed 0:00:07  left ~0:01:29
+  2RDM   48/620  clusters (2,2,4,2)  0.2 s  elapsed 0:00:07  left ~0:01:27
+  2RDM   49/620  clusters (4,4,4,2)  0.1 s  elapsed 0:00:07  left ~0:01:26
+  2RDM   50/620  clusters (4,2,4,2)  0.4 s  elapsed 0:00:07  left ~0:01:26
+  2RDM   51/620  clusters (2,3,3,2)  0.6 s  elapsed 0:00:07  left ~0:01:25
+  2RDM   52/620  clusters (2,2,5,2)  0.2 s  elapsed 0:00:07  left ~0:01:23
+  2RDM   53/620  clusters (5,5,5,2)  0.1 s  elapsed 0:00:07  left ~0:01:23
+  2RDM   54/620  clusters (5,2,5,2)  0.4 s  elapsed 0:00:07  left ~0:01:23
+  2RDM   55/620  clusters (2,4,4,2)  0.6 s  elapsed 0:00:07  left ~0:01:21
+  2RDM   56/620  clusters (1,1,1,3)  0.2 s  elapsed 0:00:07  left ~0:01:20
+  2RDM   57/620  clusters (3,3,1,3)  0.1 s  elapsed 0:00:08  left ~0:01:20
+  2RDM   58/620  clusters (2,5,5,2)  0.6 s  elapsed 0:00:08  left ~0:01:20
+  2RDM   59/620  clusters (2,2,2,3)  0.2 s  elapsed 0:00:08  left ~0:01:19
+  2RDM   60/620  clusters (1,3,1,3)  0.4 s  elapsed 0:00:08  left ~0:01:17
+  2RDM   61/620  clusters (3,3,2,3)  0.1 s  elapsed 0:00:08  left ~0:01:17
+  2RDM   62/620  clusters (1,1,3,3)  0.0 s  elapsed 0:00:08  left ~0:01:16
+  2RDM   63/620  clusters (3,1,1,3)  0.6 s  elapsed 0:00:08  left ~0:01:15
+  2RDM   64/620  clusters (2,2,3,3)  0.0 s  elapsed 0:00:08  left ~0:01:14
+  2RDM   65/620  clusters (3,1,3,3)  0.1 s  elapsed 0:00:08  left ~0:01:13
+  2RDM   66/620  clusters (2,3,2,3)  0.4 s  elapsed 0:00:08  left ~0:01:13
+  2RDM   67/620  clusters (3,2,3,3)  0.1 s  elapsed 0:00:08  left ~0:01:11
+  2RDM   68/620  clusters (1,3,3,3)  0.1 s  elapsed 0:00:08  left ~0:01:10
+  2RDM   69/620  clusters (4,3,3,3)  0.1 s  elapsed 0:00:08  left ~0:01:10
+  2RDM   70/620  clusters (5,3,3,3)  0.1 s  elapsed 0:00:08  left ~0:01:08
+  2RDM   71/620  clusters (4,4,3,3)  0.0 s  elapsed 0:00:08  left ~0:01:07
+  2RDM   72/620  clusters (3,4,3,3)  0.0 s  elapsed 0:00:08  left ~0:01:07
+  2RDM   73/620  clusters (2,3,3,3)  0.1 s  elapsed 0:00:08  left ~0:01:06
+  2RDM   74/620  clusters (5,5,3,3)  0.0 s  elapsed 0:00:08  left ~0:01:05
+  2RDM   75/620  clusters (3,5,3,3)  0.0 s  elapsed 0:00:08  left ~0:01:04
+  2RDM   76/620  clusters (3,3,4,3)  0.1 s  elapsed 0:00:08  left ~0:01:03
+  2RDM   77/620  clusters (3,2,2,3)  0.6 s  elapsed 0:00:08  left ~0:01:02
+  2RDM   78/620  clusters (4,4,4,3)  0.1 s  elapsed 0:00:08  left ~0:01:02
+  2RDM   79/620  clusters (3,3,5,3)  0.1 s  elapsed 0:00:08  left ~0:01:01
+  2RDM   80/620  clusters (4,3,4,3)  0.2 s  elapsed 0:00:08  left ~0:01:00
+  2RDM   81/620  clusters (5,5,5,3)  0.0 s  elapsed 0:00:09  left ~0:01:00
+  2RDM   82/620  clusters (5,3,5,3)  0.2 s  elapsed 0:00:09  left ~0:00:59
+  2RDM   83/620  clusters (3,4,4,3)  0.3 s  elapsed 0:00:09  left ~0:00:59
+  2RDM   84/620  clusters (3,5,5,3)  0.3 s  elapsed 0:00:09  left ~0:00:58
+  2RDM   85/620  clusters (1,1,1,4)  0.2 s  elapsed 0:00:09  left ~0:00:58
+  2RDM   86/620  clusters (4,4,1,4)  0.1 s  elapsed 0:00:09  left ~0:00:58
+  2RDM   87/620  clusters (2,2,2,4)  0.2 s  elapsed 0:00:09  left ~0:00:57
+  2RDM   88/620  clusters (1,4,1,4)  0.4 s  elapsed 0:00:09  left ~0:00:57
+  2RDM   89/620  clusters (4,4,2,4)  0.1 s  elapsed 0:00:09  left ~0:00:57
+  2RDM   90/620  clusters (4,1,1,4)  0.6 s  elapsed 0:00:09  left ~0:00:57
+  2RDM   91/620  clusters (3,3,3,4)  0.1 s  elapsed 0:00:09  left ~0:00:56
+  2RDM   92/620  clusters (2,4,2,4)  0.4 s  elapsed 0:00:09  left ~0:00:56
+  2RDM   93/620  clusters (4,4,3,4)  0.1 s  elapsed 0:00:09  left ~0:00:56
+  2RDM   94/620  clusters (3,4,3,4)  0.2 s  elapsed 0:00:09  left ~0:00:55
+  2RDM   95/620  clusters (1,1,4,4)  0.1 s  elapsed 0:00:09  left ~0:00:55
+  2RDM   96/620  clusters (4,2,2,4)  0.6 s  elapsed 0:00:09  left ~0:00:54
+  2RDM   97/620  clusters (2,2,4,4)  0.0 s  elapsed 0:00:09  left ~0:00:53
+  2RDM   98/620  clusters (3,3,4,4)  0.0 s  elapsed 0:00:10  left ~0:00:53
+  2RDM   99/620  clusters (4,1,4,4)  0.1 s  elapsed 0:00:10  left ~0:00:52
+  2RDM  100/620  clusters (4,3,3,4)  0.3 s  elapsed 0:00:10  left ~0:00:52
+  2RDM  101/620  clusters (4,3,4,4)  0.1 s  elapsed 0:00:10  left ~0:00:51
+  2RDM  102/620  clusters (4,2,4,4)  0.1 s  elapsed 0:00:10  left ~0:00:51
+  2RDM  103/620  clusters (5,4,4,4)  0.0 s  elapsed 0:00:10  left ~0:00:50
+  2RDM  104/620  clusters (3,4,4,4)  0.1 s  elapsed 0:00:10  left ~0:00:50
+  2RDM  105/620  clusters (5,5,4,4)  0.0 s  elapsed 0:00:10  left ~0:00:49
+  2RDM  106/620  clusters (2,4,4,4)  0.1 s  elapsed 0:00:10  left ~0:00:49
+  2RDM  107/620  clusters (1,4,4,4)  0.1 s  elapsed 0:00:10  left ~0:00:48
+  2RDM  108/620  clusters (4,5,4,4)  0.0 s  elapsed 0:00:10  left ~0:00:48
+  2RDM  109/620  clusters (4,4,5,4)  0.0 s  elapsed 0:00:10  left ~0:00:47
+  2RDM  110/620  clusters (5,5,5,4)  0.1 s  elapsed 0:00:10  left ~0:00:47
+  2RDM  111/620  clusters (5,4,5,4)  0.2 s  elapsed 0:00:10  left ~0:00:47
+  2RDM  112/620  clusters (1,1,1,5)  0.2 s  elapsed 0:00:10  left ~0:00:47
+  2RDM  113/620  clusters (4,5,5,4)  0.3 s  elapsed 0:00:10  left ~0:00:47
+  2RDM  114/620  clusters (5,5,1,5)  0.1 s  elapsed 0:00:10  left ~0:00:46
+  2RDM  115/620  clusters (2,2,2,5)  0.2 s  elapsed 0:00:10  left ~0:00:46
+  2RDM  116/620  clusters (1,5,1,5)  0.4 s  elapsed 0:00:10  left ~0:00:46
+  2RDM  117/620  clusters (5,5,2,5)  0.1 s  elapsed 0:00:10  left ~0:00:46
+  2RDM  118/620  clusters (5,1,1,5)  0.6 s  elapsed 0:00:10  left ~0:00:45
+  2RDM  119/620  clusters (3,3,3,5)  0.0 s  elapsed 0:00:10  left ~0:00:45
+  2RDM  120/620  clusters (3,5,3,5)  0.2 s  elapsed 0:00:11  left ~0:00:45
+  2RDM  121/620  clusters (5,5,3,5)  0.0 s  elapsed 0:00:11  left ~0:00:45
+  2RDM  122/620  clusters (2,5,2,5)  0.4 s  elapsed 0:00:11  left ~0:00:45
+  2RDM  123/620  clusters (5,3,3,5)  0.3 s  elapsed 0:00:11  left ~0:00:44
+  2RDM  124/620  clusters (4,4,4,5)  0.0 s  elapsed 0:00:11  left ~0:00:44
+  2RDM  125/620  clusters (5,2,2,5)  0.6 s  elapsed 0:00:11  left ~0:00:44
+  2RDM  126/620  clusters (5,5,4,5)  0.0 s  elapsed 0:00:11  left ~0:00:43
+  2RDM  127/620  clusters (1,1,5,5)  0.1 s  elapsed 0:00:11  left ~0:00:43
+  2RDM  128/620  clusters (2,2,5,5)  0.1 s  elapsed 0:00:11  left ~0:00:43
+  2RDM  129/620  clusters (4,5,4,5)  0.2 s  elapsed 0:00:11  left ~0:00:42
+  2RDM  130/620  clusters (5,1,5,5)  0.1 s  elapsed 0:00:11  left ~0:00:42
+  2RDM  131/620  clusters (3,3,5,5)  0.0 s  elapsed 0:00:11  left ~0:00:42
+  2RDM  132/620  clusters (4,4,5,5)  0.0 s  elapsed 0:00:11  left ~0:00:41
+  2RDM  133/620  clusters (5,3,5,5)  0.1 s  elapsed 0:00:11  left ~0:00:41
+  2RDM  134/620  clusters (5,4,5,5)  0.1 s  elapsed 0:00:11  left ~0:00:41
+  2RDM  135/620  clusters (5,2,5,5)  0.1 s  elapsed 0:00:11  left ~0:00:40
+  2RDM  136/620  clusters (3,5,5,5)  0.0 s  elapsed 0:00:11  left ~0:00:40
+  2RDM  137/620  clusters (1,5,5,5)  0.1 s  elapsed 0:00:11  left ~0:00:40
+  2RDM  138/620  clusters (5,4,4,5)  0.3 s  elapsed 0:00:11  left ~0:00:39
+  2RDM  139/620  clusters (2,5,5,5)  0.1 s  elapsed 0:00:11  left ~0:00:39
+  2RDM  140/620  clusters (4,5,5,5)  0.0 s  elapsed 0:00:11  left ~0:00:39
+  2RDM  141/620  clusters (5,2,1,1)  0.1 s  elapsed 0:00:11  left ~0:00:39
+  2RDM  142/620  clusters (3,2,1,1)  0.1 s  elapsed 0:00:11  left ~0:00:38
+  2RDM  143/620  clusters (2,3,1,1)  0.1 s  elapsed 0:00:11  left ~0:00:38
+  2RDM  144/620  clusters (4,2,1,1)  0.1 s  elapsed 0:00:11  left ~0:00:38
+  2RDM  145/620  clusters (2,4,1,1)  0.1 s  elapsed 0:00:11  left ~0:00:37
+  2RDM  146/620  clusters (5,3,1,1)  0.1 s  elapsed 0:00:11  left ~0:00:37
+  2RDM  147/620  clusters (4,3,1,1)  0.1 s  elapsed 0:00:11  left ~0:00:37
+  2RDM  148/620  clusters (3,4,1,1)  0.1 s  elapsed 0:00:11  left ~0:00:37
+  2RDM  149/620  clusters (2,5,1,1)  0.1 s  elapsed 0:00:11  left ~0:00:36
+  2RDM  150/620  clusters (3,5,1,1)  0.1 s  elapsed 0:00:11  left ~0:00:36
+  2RDM  151/620  clusters (5,4,1,1)  0.1 s  elapsed 0:00:11  left ~0:00:36
+  2RDM  152/620  clusters (4,5,1,1)  0.1 s  elapsed 0:00:11  left ~0:00:36
+  2RDM  153/620  clusters (3,1,2,1)  0.2 s  elapsed 0:00:11  left ~0:00:36
+  2RDM  154/620  clusters (5,1,2,1)  0.2 s  elapsed 0:00:11  left ~0:00:36
+  2RDM  155/620  clusters (4,1,2,1)  0.2 s  elapsed 0:00:11  left ~0:00:35
+  2RDM  156/620  clusters (3,2,2,1)  0.3 s  elapsed 0:00:11  left ~0:00:35
+  2RDM  157/620  clusters (5,2,2,1)  0.3 s  elapsed 0:00:12  left ~0:00:35
+  2RDM  158/620  clusters (4,2,2,1)  0.3 s  elapsed 0:00:12  left ~0:00:35
+  2RDM  159/620  clusters (1,3,2,1)  0.3 s  elapsed 0:00:12  left ~0:00:35
+  2RDM  160/620  clusters (2,3,2,1)  0.2 s  elapsed 0:00:12  left ~0:00:35
+  2RDM  161/620  clusters (3,3,2,1)  0.1 s  elapsed 0:00:12  left ~0:00:35
+  2RDM  162/620  clusters (4,4,2,1)  0.1 s  elapsed 0:00:12  left ~0:00:34
+  2RDM  163/620  clusters (2,4,2,1)  0.2 s  elapsed 0:00:12  left ~0:00:34
+  2RDM  164/620  clusters (1,4,2,1)  0.3 s  elapsed 0:00:12  left ~0:00:34
+  2RDM  165/620  clusters (5,5,2,1)  0.1 s  elapsed 0:00:12  left ~0:00:34
+  2RDM  166/620  clusters (1,5,2,1)  0.3 s  elapsed 0:00:12  left ~0:00:34
+  2RDM  167/620  clusters (2,5,2,1)  0.2 s  elapsed 0:00:12  left ~0:00:34
+  2RDM  168/620  clusters (2,1,3,1)  0.2 s  elapsed 0:00:12  left ~0:00:34
+  2RDM  169/620  clusters (4,1,3,1)  0.2 s  elapsed 0:00:12  left ~0:00:33
+  2RDM  170/620  clusters (5,1,3,1)  0.2 s  elapsed 0:00:12  left ~0:00:33
+  2RDM  171/620  clusters (2,2,3,1)  0.1 s  elapsed 0:00:12  left ~0:00:33
+  2RDM  172/620  clusters (1,2,3,1)  0.3 s  elapsed 0:00:12  left ~0:00:33
+  2RDM  173/620  clusters (4,3,3,1)  0.1 s  elapsed 0:00:12  left ~0:00:33
+  2RDM  174/620  clusters (3,2,3,1)  0.2 s  elapsed 0:00:12  left ~0:00:33
+  2RDM  175/620  clusters (3,4,3,1)  0.1 s  elapsed 0:00:13  left ~0:00:33
+  2RDM  176/620  clusters (5,3,3,1)  0.2 s  elapsed 0:00:13  left ~0:00:32
+  2RDM  177/620  clusters (4,4,3,1)  0.0 s  elapsed 0:00:13  left ~0:00:32
+  2RDM  178/620  clusters (1,4,3,1)  0.2 s  elapsed 0:00:13  left ~0:00:32
+  2RDM  179/620  clusters (5,5,3,1)  0.0 s  elapsed 0:00:13  left ~0:00:32
+  2RDM  180/620  clusters (2,3,3,1)  0.4 s  elapsed 0:00:13  left ~0:00:32
+  2RDM  181/620  clusters (3,5,3,1)  0.1 s  elapsed 0:00:13  left ~0:00:31
+  2RDM  182/620  clusters (1,5,3,1)  0.2 s  elapsed 0:00:13  left ~0:00:31
+  2RDM  183/620  clusters (3,1,4,1)  0.2 s  elapsed 0:00:13  left ~0:00:31
+  2RDM  184/620  clusters (5,1,4,1)  0.1 s  elapsed 0:00:13  left ~0:00:31
+  2RDM  185/620  clusters (2,2,4,1)  0.1 s  elapsed 0:00:13  left ~0:00:31
+  2RDM  186/620  clusters (2,1,4,1)  0.2 s  elapsed 0:00:13  left ~0:00:31
+  2RDM  187/620  clusters (3,3,4,1)  0.0 s  elapsed 0:00:13  left ~0:00:30
+  2RDM  188/620  clusters (4,3,4,1)  0.1 s  elapsed 0:00:13  left ~0:00:30
+  2RDM  189/620  clusters (1,2,4,1)  0.3 s  elapsed 0:00:13  left ~0:00:30
+  2RDM  190/620  clusters (1,3,4,1)  0.2 s  elapsed 0:00:13  left ~0:00:30
+  2RDM  191/620  clusters (4,2,4,1)  0.3 s  elapsed 0:00:13  left ~0:00:30
+  2RDM  192/620  clusters (5,4,4,1)  0.1 s  elapsed 0:00:13  left ~0:00:30
+  2RDM  193/620  clusters (3,4,4,1)  0.2 s  elapsed 0:00:13  left ~0:00:30
+  2RDM  194/620  clusters (5,5,4,1)  0.0 s  elapsed 0:00:13  left ~0:00:30
+  2RDM  195/620  clusters (4,5,4,1)  0.1 s  elapsed 0:00:13  left ~0:00:29
+  2RDM  196/620  clusters (1,5,4,1)  0.2 s  elapsed 0:00:13  left ~0:00:29
+  2RDM  197/620  clusters (2,4,4,1)  0.4 s  elapsed 0:00:13  left ~0:00:29
+  2RDM  198/620  clusters (4,1,5,1)  0.2 s  elapsed 0:00:13  left ~0:00:29
+  2RDM  199/620  clusters (3,1,5,1)  0.2 s  elapsed 0:00:13  left ~0:00:29
+  2RDM  200/620  clusters (2,1,5,1)  0.3 s  elapsed 0:00:13  left ~0:00:29
+  2RDM  201/620  clusters (2,2,5,1)  0.1 s  elapsed 0:00:13  left ~0:00:29
+  2RDM  202/620  clusters (3,3,5,1)  0.0 s  elapsed 0:00:14  left ~0:00:29
+  2RDM  203/620  clusters (5,3,5,1)  0.1 s  elapsed 0:00:14  left ~0:00:28
+  2RDM  204/620  clusters (1,3,5,1)  0.2 s  elapsed 0:00:14  left ~0:00:28
+  2RDM  205/620  clusters (5,2,5,1)  0.3 s  elapsed 0:00:14  left ~0:00:28
+  2RDM  206/620  clusters (1,2,5,1)  0.3 s  elapsed 0:00:14  left ~0:00:28
+  2RDM  207/620  clusters (4,4,5,1)  0.0 s  elapsed 0:00:14  left ~0:00:28
+  2RDM  208/620  clusters (1,4,5,1)  0.2 s  elapsed 0:00:14  left ~0:00:28
+  2RDM  209/620  clusters (5,4,5,1)  0.1 s  elapsed 0:00:14  left ~0:00:28
+  2RDM  210/620  clusters (3,5,5,1)  0.1 s  elapsed 0:00:14  left ~0:00:27
+  2RDM  211/620  clusters (4,5,5,1)  0.1 s  elapsed 0:00:14  left ~0:00:27
+  2RDM  212/620  clusters (3,1,1,2)  0.3 s  elapsed 0:00:14  left ~0:00:27
+  2RDM  213/620  clusters (2,5,5,1)  0.4 s  elapsed 0:00:14  left ~0:00:27
+  2RDM  214/620  clusters (4,1,1,2)  0.3 s  elapsed 0:00:14  left ~0:00:27
+  2RDM  215/620  clusters (5,1,1,2)  0.3 s  elapsed 0:00:14  left ~0:00:27
+  2RDM  216/620  clusters (3,2,1,2)  0.2 s  elapsed 0:00:14  left ~0:00:27
+  2RDM  217/620  clusters (4,2,1,2)  0.2 s  elapsed 0:00:14  left ~0:00:27
+  2RDM  218/620  clusters (5,2,1,2)  0.2 s  elapsed 0:00:14  left ~0:00:27
+  2RDM  219/620  clusters (1,3,1,2)  0.2 s  elapsed 0:00:14  left ~0:00:27
+  2RDM  220/620  clusters (3,3,1,2)  0.1 s  elapsed 0:00:14  left ~0:00:27
+  2RDM  221/620  clusters (2,3,1,2)  0.3 s  elapsed 0:00:15  left ~0:00:27
+  2RDM  222/620  clusters (4,4,1,2)  0.1 s  elapsed 0:00:15  left ~0:00:27
+  2RDM  223/620  clusters (1,4,1,2)  0.3 s  elapsed 0:00:15  left ~0:00:26
+  2RDM  224/620  clusters (2,4,1,2)  0.3 s  elapsed 0:00:15  left ~0:00:26
+  2RDM  225/620  clusters (5,5,1,2)  0.1 s  elapsed 0:00:15  left ~0:00:26
+  2RDM  226/620  clusters (3,1,2,2)  0.1 s  elapsed 0:00:15  left ~0:00:26
+  2RDM  227/620  clusters (1,5,1,2)  0.2 s  elapsed 0:00:15  left ~0:00:26
+  2RDM  228/620  clusters (4,1,2,2)  0.1 s  elapsed 0:00:15  left ~0:00:26
+  2RDM  229/620  clusters (5,1,2,2)  0.1 s  elapsed 0:00:15  left ~0:00:26
+  2RDM  230/620  clusters (1,3,2,2)  0.1 s  elapsed 0:00:15  left ~0:00:25
+  2RDM  231/620  clusters (2,5,1,2)  0.3 s  elapsed 0:00:15  left ~0:00:25
+  2RDM  232/620  clusters (5,3,2,2)  0.1 s  elapsed 0:00:15  left ~0:00:25
+  2RDM  233/620  clusters (4,3,2,2)  0.1 s  elapsed 0:00:15  left ~0:00:25
+  2RDM  234/620  clusters (1,4,2,2)  0.1 s  elapsed 0:00:15  left ~0:00:25
+  2RDM  235/620  clusters (3,4,2,2)  0.1 s  elapsed 0:00:15  left ~0:00:25
+  2RDM  236/620  clusters (5,4,2,2)  0.1 s  elapsed 0:00:15  left ~0:00:25
+  2RDM  237/620  clusters (1,5,2,2)  0.1 s  elapsed 0:00:15  left ~0:00:25
+  2RDM  238/620  clusters (3,5,2,2)  0.1 s  elapsed 0:00:15  left ~0:00:24
+  2RDM  239/620  clusters (4,5,2,2)  0.1 s  elapsed 0:00:15  left ~0:00:24
+  2RDM  240/620  clusters (1,1,3,2)  0.1 s  elapsed 0:00:15  left ~0:00:24
+  2RDM  241/620  clusters (4,2,3,2)  0.2 s  elapsed 0:00:15  left ~0:00:24
+  2RDM  242/620  clusters (3,1,3,2)  0.3 s  elapsed 0:00:15  left ~0:00:24
+  2RDM  243/620  clusters (1,2,3,2)  0.2 s  elapsed 0:00:15  left ~0:00:24
+  2RDM  244/620  clusters (2,1,3,2)  0.3 s  elapsed 0:00:15  left ~0:00:24
+  2RDM  245/620  clusters (4,3,3,2)  0.1 s  elapsed 0:00:15  left ~0:00:24
+  2RDM  246/620  clusters (5,2,3,2)  0.2 s  elapsed 0:00:15  left ~0:00:24
+  2RDM  247/620  clusters (5,3,3,2)  0.2 s  elapsed 0:00:15  left ~0:00:24
+  2RDM  248/620  clusters (3,4,3,2)  0.1 s  elapsed 0:00:15  left ~0:00:23
+  2RDM  249/620  clusters (4,4,3,2)  0.1 s  elapsed 0:00:15  left ~0:00:23
+  2RDM  250/620  clusters (2,4,3,2)  0.2 s  elapsed 0:00:16  left ~0:00:23
+  2RDM  251/620  clusters (3,5,3,2)  0.1 s  elapsed 0:00:16  left ~0:00:23
+  2RDM  252/620  clusters (5,5,3,2)  0.0 s  elapsed 0:00:16  left ~0:00:23
+  2RDM  253/620  clusters (2,5,3,2)  0.2 s  elapsed 0:00:16  left ~0:00:23
+  2RDM  254/620  clusters (1,3,3,2)  0.4 s  elapsed 0:00:16  left ~0:00:23
+  2RDM  255/620  clusters (1,1,4,2)  0.1 s  elapsed 0:00:16  left ~0:00:23
+  2RDM  256/620  clusters (3,2,4,2)  0.2 s  elapsed 0:00:16  left ~0:00:23
+  2RDM  257/620  clusters (1,2,4,2)  0.2 s  elapsed 0:00:16  left ~0:00:23
+  2RDM  258/620  clusters (4,1,4,2)  0.3 s  elapsed 0:00:16  left ~0:00:23
+  2RDM  259/620  clusters (2,1,4,2)  0.3 s  elapsed 0:00:16  left ~0:00:22
+  2RDM  260/620  clusters (3,3,4,2)  0.0 s  elapsed 0:00:16  left ~0:00:22
+  2RDM  261/620  clusters (4,3,4,2)  0.1 s  elapsed 0:00:16  left ~0:00:22
+  2RDM  262/620  clusters (5,2,4,2)  0.2 s  elapsed 0:00:16  left ~0:00:22
+  2RDM  263/620  clusters (2,3,4,2)  0.2 s  elapsed 0:00:16  left ~0:00:22
+  2RDM  264/620  clusters (3,4,4,2)  0.2 s  elapsed 0:00:16  left ~0:00:22
+  2RDM  265/620  clusters (5,4,4,2)  0.1 s  elapsed 0:00:16  left ~0:00:22
+  2RDM  266/620  clusters (4,5,4,2)  0.1 s  elapsed 0:00:16  left ~0:00:22
+  2RDM  267/620  clusters (5,5,4,2)  0.1 s  elapsed 0:00:16  left ~0:00:22
+  2RDM  268/620  clusters (2,5,4,2)  0.2 s  elapsed 0:00:16  left ~0:00:22
+  2RDM  269/620  clusters (1,4,4,2)  0.4 s  elapsed 0:00:16  left ~0:00:21
+  2RDM  270/620  clusters (1,1,5,2)  0.1 s  elapsed 0:00:16  left ~0:00:21
+  2RDM  271/620  clusters (3,2,5,2)  0.2 s  elapsed 0:00:16  left ~0:00:21
+  2RDM  272/620  clusters (5,1,5,2)  0.3 s  elapsed 0:00:17  left ~0:00:21
+  2RDM  273/620  clusters (2,1,5,2)  0.3 s  elapsed 0:00:17  left ~0:00:21
+  2RDM  274/620  clusters (3,3,5,2)  0.0 s  elapsed 0:00:17  left ~0:00:21
+  2RDM  275/620  clusters (1,2,5,2)  0.3 s  elapsed 0:00:17  left ~0:00:21
+  2RDM  276/620  clusters (5,3,5,2)  0.1 s  elapsed 0:00:17  left ~0:00:21
+  2RDM  277/620  clusters (4,2,5,2)  0.2 s  elapsed 0:00:17  left ~0:00:21
+  2RDM  278/620  clusters (2,3,5,2)  0.2 s  elapsed 0:00:17  left ~0:00:21
+  2RDM  279/620  clusters (4,4,5,2)  0.0 s  elapsed 0:00:17  left ~0:00:21
+  2RDM  280/620  clusters (2,4,5,2)  0.2 s  elapsed 0:00:17  left ~0:00:20
+  2RDM  281/620  clusters (5,4,5,2)  0.1 s  elapsed 0:00:17  left ~0:00:20
+  2RDM  282/620  clusters (3,5,5,2)  0.1 s  elapsed 0:00:17  left ~0:00:20
+  2RDM  283/620  clusters (4,5,5,2)  0.2 s  elapsed 0:00:17  left ~0:00:20
+  2RDM  284/620  clusters (4,1,1,3)  0.2 s  elapsed 0:00:17  left ~0:00:20
+  2RDM  285/620  clusters (2,1,1,3)  0.3 s  elapsed 0:00:17  left ~0:00:20
+  2RDM  286/620  clusters (1,5,5,2)  0.4 s  elapsed 0:00:17  left ~0:00:20
+  2RDM  287/620  clusters (5,1,1,3)  0.2 s  elapsed 0:00:17  left ~0:00:20
+  2RDM  288/620  clusters (2,2,1,3)  0.1 s  elapsed 0:00:17  left ~0:00:20
+  2RDM  289/620  clusters (4,3,1,3)  0.1 s  elapsed 0:00:17  left ~0:00:20
+  2RDM  290/620  clusters (1,2,1,3)  0.3 s  elapsed 0:00:17  left ~0:00:20
+  2RDM  291/620  clusters (5,3,1,3)  0.1 s  elapsed 0:00:17  left ~0:00:20
+  2RDM  292/620  clusters (2,3,1,3)  0.3 s  elapsed 0:00:17  left ~0:00:20
+  2RDM  293/620  clusters (4,4,1,3)  0.0 s  elapsed 0:00:17  left ~0:00:20
+  2RDM  294/620  clusters (3,4,1,3)  0.1 s  elapsed 0:00:17  left ~0:00:19
+  2RDM  295/620  clusters (1,4,1,3)  0.2 s  elapsed 0:00:17  left ~0:00:19
+  2RDM  296/620  clusters (3,2,1,3)  0.4 s  elapsed 0:00:18  left ~0:00:19
+  2RDM  297/620  clusters (5,5,1,3)  0.0 s  elapsed 0:00:18  left ~0:00:19
+  2RDM  298/620  clusters (3,5,1,3)  0.1 s  elapsed 0:00:18  left ~0:00:19
+  2RDM  299/620  clusters (1,1,2,3)  0.1 s  elapsed 0:00:18  left ~0:00:19
+  2RDM  300/620  clusters (1,5,1,3)  0.2 s  elapsed 0:00:18  left ~0:00:19
+  2RDM  301/620  clusters (2,1,2,3)  0.3 s  elapsed 0:00:18  left ~0:00:19
+  2RDM  302/620  clusters (4,2,2,3)  0.2 s  elapsed 0:00:18  left ~0:00:19
+  2RDM  303/620  clusters (1,2,2,3)  0.3 s  elapsed 0:00:18  left ~0:00:19
+  2RDM  304/620  clusters (5,2,2,3)  0.2 s  elapsed 0:00:18  left ~0:00:19
+  2RDM  305/620  clusters (4,3,2,3)  0.1 s  elapsed 0:00:18  left ~0:00:19
+  2RDM  306/620  clusters (3,1,2,3)  0.4 s  elapsed 0:00:18  left ~0:00:18
+  2RDM  307/620  clusters (5,3,2,3)  0.1 s  elapsed 0:00:18  left ~0:00:18
+  2RDM  308/620  clusters (4,4,2,3)  0.0 s  elapsed 0:00:18  left ~0:00:18
+  2RDM  309/620  clusters (1,3,2,3)  0.3 s  elapsed 0:00:18  left ~0:00:18
+  2RDM  310/620  clusters (3,4,2,3)  0.1 s  elapsed 0:00:18  left ~0:00:18
+  2RDM  311/620  clusters (5,5,2,3)  0.0 s  elapsed 0:00:18  left ~0:00:18
+  2RDM  312/620  clusters (2,4,2,3)  0.2 s  elapsed 0:00:18  left ~0:00:18
+  2RDM  313/620  clusters (4,1,3,3)  0.0 s  elapsed 0:00:18  left ~0:00:18
+  2RDM  314/620  clusters (5,1,3,3)  0.0 s  elapsed 0:00:18  left ~0:00:18
+  2RDM  315/620  clusters (2,5,2,3)  0.2 s  elapsed 0:00:18  left ~0:00:18
+  2RDM  316/620  clusters (3,5,2,3)  0.2 s  elapsed 0:00:18  left ~0:00:18
+  2RDM  317/620  clusters (2,1,3,3)  0.1 s  elapsed 0:00:18  left ~0:00:17
+  2RDM  318/620  clusters (4,2,3,3)  0.0 s  elapsed 0:00:18  left ~0:00:17
+  2RDM  319/620  clusters (1,4,3,3)  0.0 s  elapsed 0:00:18  left ~0:00:17
+  2RDM  320/620  clusters (5,2,3,3)  0.1 s  elapsed 0:00:18  left ~0:00:17
+  2RDM  321/620  clusters (5,4,3,3)  0.0 s  elapsed 0:00:18  left ~0:00:17
+  2RDM  322/620  clusters (2,4,3,3)  0.0 s  elapsed 0:00:18  left ~0:00:17
+  2RDM  323/620  clusters (4,5,3,3)  0.0 s  elapsed 0:00:18  left ~0:00:17
+  2RDM  324/620  clusters (2,5,3,3)  0.0 s  elapsed 0:00:18  left ~0:00:17
+  2RDM  325/620  clusters (1,5,3,3)  0.1 s  elapsed 0:00:18  left ~0:00:17
+  2RDM  326/620  clusters (1,2,3,3)  0.1 s  elapsed 0:00:18  left ~0:00:17
+  2RDM  327/620  clusters (1,1,4,3)  0.1 s  elapsed 0:00:18  left ~0:00:16
+  2RDM  328/620  clusters (2,2,4,3)  0.1 s  elapsed 0:00:18  left ~0:00:16
+  2RDM  329/620  clusters (4,1,4,3)  0.1 s  elapsed 0:00:19  left ~0:00:16
+  2RDM  330/620  clusters (3,1,4,3)  0.1 s  elapsed 0:00:19  left ~0:00:16
+  2RDM  331/620  clusters (4,2,4,3)  0.1 s  elapsed 0:00:19  left ~0:00:16
+  2RDM  332/620  clusters (3,2,4,3)  0.1 s  elapsed 0:00:19  left ~0:00:16
+  2RDM  333/620  clusters (1,3,4,3)  0.1 s  elapsed 0:00:19  left ~0:00:16
+  2RDM  334/620  clusters (5,3,4,3)  0.0 s  elapsed 0:00:19  left ~0:00:16
+  2RDM  335/620  clusters (2,3,4,3)  0.1 s  elapsed 0:00:19  left ~0:00:16
+  2RDM  336/620  clusters (5,4,4,3)  0.1 s  elapsed 0:00:19  left ~0:00:16
+  2RDM  337/620  clusters (3,5,4,3)  0.1 s  elapsed 0:00:19  left ~0:00:16
+  2RDM  338/620  clusters (5,5,4,3)  0.0 s  elapsed 0:00:19  left ~0:00:16
+  2RDM  339/620  clusters (4,5,4,3)  0.0 s  elapsed 0:00:19  left ~0:00:15
+  2RDM  340/620  clusters (1,4,4,3)  0.2 s  elapsed 0:00:19  left ~0:00:15
+  2RDM  341/620  clusters (2,4,4,3)  0.1 s  elapsed 0:00:19  left ~0:00:15
+  2RDM  342/620  clusters (1,1,5,3)  0.1 s  elapsed 0:00:19  left ~0:00:15
+  2RDM  343/620  clusters (5,1,5,3)  0.1 s  elapsed 0:00:19  left ~0:00:15
+  2RDM  344/620  clusters (2,2,5,3)  0.1 s  elapsed 0:00:19  left ~0:00:15
+  2RDM  345/620  clusters (3,1,5,3)  0.2 s  elapsed 0:00:19  left ~0:00:15
+  2RDM  346/620  clusters (5,2,5,3)  0.1 s  elapsed 0:00:19  left ~0:00:15
+  2RDM  347/620  clusters (1,3,5,3)  0.1 s  elapsed 0:00:19  left ~0:00:15
+  2RDM  348/620  clusters (4,3,5,3)  0.0 s  elapsed 0:00:19  left ~0:00:15
+  2RDM  349/620  clusters (3,2,5,3)  0.2 s  elapsed 0:00:19  left ~0:00:15
+  2RDM  350/620  clusters (4,4,5,3)  0.0 s  elapsed 0:00:19  left ~0:00:15
+  2RDM  351/620  clusters (2,3,5,3)  0.1 s  elapsed 0:00:19  left ~0:00:14
+  2RDM  352/620  clusters (3,4,5,3)  0.1 s  elapsed 0:00:19  left ~0:00:14
+  2RDM  353/620  clusters (5,4,5,3)  0.1 s  elapsed 0:00:19  left ~0:00:14
+  2RDM  354/620  clusters (4,5,5,3)  0.1 s  elapsed 0:00:19  left ~0:00:14
+  2RDM  355/620  clusters (2,5,5,3)  0.1 s  elapsed 0:00:19  left ~0:00:14
+  2RDM  356/620  clusters (1,5,5,3)  0.1 s  elapsed 0:00:19  left ~0:00:14
+  2RDM  357/620  clusters (3,1,1,4)  0.2 s  elapsed 0:00:19  left ~0:00:14
+  2RDM  358/620  clusters (5,1,1,4)  0.2 s  elapsed 0:00:19  left ~0:00:14
+  2RDM  359/620  clusters (2,1,1,4)  0.3 s  elapsed 0:00:19  left ~0:00:14
+  2RDM  360/620  clusters (2,2,1,4)  0.1 s  elapsed 0:00:19  left ~0:00:14
+  2RDM  361/620  clusters (3,3,1,4)  0.0 s  elapsed 0:00:19  left ~0:00:14
+  2RDM  362/620  clusters (1,2,1,4)  0.3 s  elapsed 0:00:19  left ~0:00:14
+  2RDM  363/620  clusters (1,3,1,4)  0.2 s  elapsed 0:00:19  left ~0:00:14
+  2RDM  364/620  clusters (4,3,1,4)  0.1 s  elapsed 0:00:19  left ~0:00:14
+  2RDM  365/620  clusters (3,4,1,4)  0.1 s  elapsed 0:00:20  left ~0:00:14
+  2RDM  366/620  clusters (5,4,1,4)  0.1 s  elapsed 0:00:20  left ~0:00:13
+  2RDM  367/620  clusters (2,4,1,4)  0.3 s  elapsed 0:00:20  left ~0:00:13
+  2RDM  368/620  clusters (5,5,1,4)  0.0 s  elapsed 0:00:20  left ~0:00:13
+  2RDM  369/620  clusters (4,2,1,4)  0.4 s  elapsed 0:00:20  left ~0:00:13
+  2RDM  370/620  clusters (4,5,1,4)  0.1 s  elapsed 0:00:20  left ~0:00:13
+  2RDM  371/620  clusters (1,5,1,4)  0.2 s  elapsed 0:00:20  left ~0:00:13
+  2RDM  372/620  clusters (1,1,2,4)  0.1 s  elapsed 0:00:20  left ~0:00:13
+  2RDM  373/620  clusters (2,1,2,4)  0.2 s  elapsed 0:00:20  left ~0:00:13
+  2RDM  374/620  clusters (3,2,2,4)  0.2 s  elapsed 0:00:20  left ~0:00:13
+  2RDM  375/620  clusters (1,2,2,4)  0.3 s  elapsed 0:00:20  left ~0:00:13
+  2RDM  376/620  clusters (3,3,2,4)  0.0 s  elapsed 0:00:20  left ~0:00:13
+  2RDM  377/620  clusters (5,2,2,4)  0.2 s  elapsed 0:00:20  left ~0:00:13
+  2RDM  378/620  clusters (2,3,2,4)  0.2 s  elapsed 0:00:20  left ~0:00:13
+  2RDM  379/620  clusters (4,1,2,4)  0.4 s  elapsed 0:00:20  left ~0:00:13
+  2RDM  380/620  clusters (4,3,2,4)  0.2 s  elapsed 0:00:20  left ~0:00:13
+  2RDM  381/620  clusters (3,4,2,4)  0.1 s  elapsed 0:00:20  left ~0:00:12
+  2RDM  382/620  clusters (5,4,2,4)  0.1 s  elapsed 0:00:20  left ~0:00:12
+  2RDM  383/620  clusters (5,5,2,4)  0.1 s  elapsed 0:00:20  left ~0:00:12
+  2RDM  384/620  clusters (2,5,2,4)  0.2 s  elapsed 0:00:20  left ~0:00:12
+  2RDM  385/620  clusters (4,5,2,4)  0.1 s  elapsed 0:00:20  left ~0:00:12
+  2RDM  386/620  clusters (1,1,3,4)  0.1 s  elapsed 0:00:20  left ~0:00:12
+  2RDM  387/620  clusters (3,1,3,4)  0.1 s  elapsed 0:00:20  left ~0:00:12
+  2RDM  388/620  clusters (1,4,2,4)  0.4 s  elapsed 0:00:20  left ~0:00:12
+  2RDM  389/620  clusters (2,2,3,4)  0.1 s  elapsed 0:00:20  left ~0:00:12
+  2RDM  390/620  clusters (4,1,3,4)  0.2 s  elapsed 0:00:21  left ~0:00:12
+  2RDM  391/620  clusters (3,2,3,4)  0.1 s  elapsed 0:00:21  left ~0:00:12
+  2RDM  392/620  clusters (5,3,3,4)  0.1 s  elapsed 0:00:21  left ~0:00:12
+  2RDM  393/620  clusters (4,2,3,4)  0.1 s  elapsed 0:00:21  left ~0:00:12
+  2RDM  394/620  clusters (1,3,3,4)  0.1 s  elapsed 0:00:21  left ~0:00:12
+  2RDM  395/620  clusters (5,4,3,4)  0.0 s  elapsed 0:00:21  left ~0:00:12
+  2RDM  396/620  clusters (2,3,3,4)  0.1 s  elapsed 0:00:21  left ~0:00:11
+  2RDM  397/620  clusters (2,4,3,4)  0.1 s  elapsed 0:00:21  left ~0:00:11
+  2RDM  398/620  clusters (1,4,3,4)  0.1 s  elapsed 0:00:21  left ~0:00:11
+  2RDM  399/620  clusters (3,5,3,4)  0.0 s  elapsed 0:00:21  left ~0:00:11
+  2RDM  400/620  clusters (5,5,3,4)  0.0 s  elapsed 0:00:21  left ~0:00:11
+  2RDM  401/620  clusters (5,1,4,4)  0.0 s  elapsed 0:00:21  left ~0:00:11
+  2RDM  402/620  clusters (4,5,3,4)  0.1 s  elapsed 0:00:21  left ~0:00:11
+  2RDM  403/620  clusters (3,1,4,4)  0.0 s  elapsed 0:00:21  left ~0:00:11
+  2RDM  404/620  clusters (3,2,4,4)  0.0 s  elapsed 0:00:21  left ~0:00:11
+  2RDM  405/620  clusters (5,2,4,4)  0.0 s  elapsed 0:00:21  left ~0:00:11
+  2RDM  406/620  clusters (2,3,4,4)  0.0 s  elapsed 0:00:21  left ~0:00:11
+  2RDM  407/620  clusters (1,3,4,4)  0.1 s  elapsed 0:00:21  left ~0:00:11
+  2RDM  408/620  clusters (2,1,4,4)  0.1 s  elapsed 0:00:21  left ~0:00:11
+  2RDM  409/620  clusters (5,3,4,4)  0.0 s  elapsed 0:00:21  left ~0:00:10
+  2RDM  410/620  clusters (3,5,4,4)  0.0 s  elapsed 0:00:21  left ~0:00:10
+  2RDM  411/620  clusters (1,5,4,4)  0.0 s  elapsed 0:00:21  left ~0:00:10
+  2RDM  412/620  clusters (1,2,4,4)  0.1 s  elapsed 0:00:21  left ~0:00:10
+  2RDM  413/620  clusters (2,5,4,4)  0.0 s  elapsed 0:00:21  left ~0:00:10
+  2RDM  414/620  clusters (5,1,5,4)  0.1 s  elapsed 0:00:21  left ~0:00:10
+  2RDM  415/620  clusters (1,1,5,4)  0.1 s  elapsed 0:00:21  left ~0:00:10
+  2RDM  416/620  clusters (2,2,5,4)  0.1 s  elapsed 0:00:21  left ~0:00:10
+  2RDM  417/620  clusters (3,3,5,4)  0.0 s  elapsed 0:00:21  left ~0:00:10
+  2RDM  418/620  clusters (4,1,5,4)  0.1 s  elapsed 0:00:21  left ~0:00:10
+  2RDM  419/620  clusters (5,3,5,4)  0.0 s  elapsed 0:00:21  left ~0:00:10
+  2RDM  420/620  clusters (4,3,5,4)  0.1 s  elapsed 0:00:21  left ~0:00:10
+  2RDM  421/620  clusters (5,2,5,4)  0.1 s  elapsed 0:00:21  left ~0:00:10
+  2RDM  422/620  clusters (4,2,5,4)  0.1 s  elapsed 0:00:21  left ~0:00:10
+  2RDM  423/620  clusters (1,4,5,4)  0.1 s  elapsed 0:00:21  left ~0:00:10
+  2RDM  424/620  clusters (3,4,5,4)  0.0 s  elapsed 0:00:21  left ~0:00:09
+  2RDM  425/620  clusters (2,4,5,4)  0.1 s  elapsed 0:00:21  left ~0:00:09
+  2RDM  426/620  clusters (3,5,5,4)  0.1 s  elapsed 0:00:21  left ~0:00:09
+  2RDM  427/620  clusters (1,5,5,4)  0.2 s  elapsed 0:00:21  left ~0:00:09
+  2RDM  428/620  clusters (2,5,5,4)  0.2 s  elapsed 0:00:21  left ~0:00:09
+  2RDM  429/620  clusters (3,1,1,5)  0.2 s  elapsed 0:00:21  left ~0:00:09
+  2RDM  430/620  clusters (4,1,1,5)  0.2 s  elapsed 0:00:21  left ~0:00:09
+  2RDM  431/620  clusters (2,1,1,5)  0.3 s  elapsed 0:00:21  left ~0:00:09
+  2RDM  432/620  clusters (2,2,1,5)  0.1 s  elapsed 0:00:21  left ~0:00:09
+  2RDM  433/620  clusters (3,3,1,5)  0.0 s  elapsed 0:00:22  left ~0:00:09
+  2RDM  434/620  clusters (1,2,1,5)  0.3 s  elapsed 0:00:22  left ~0:00:09
+  2RDM  435/620  clusters (1,3,1,5)  0.2 s  elapsed 0:00:22  left ~0:00:09
+  2RDM  436/620  clusters (5,3,1,5)  0.1 s  elapsed 0:00:22  left ~0:00:09
+  2RDM  437/620  clusters (4,4,1,5)  0.0 s  elapsed 0:00:22  left ~0:00:09
+  2RDM  438/620  clusters (1,4,1,5)  0.2 s  elapsed 0:00:22  left ~0:00:09
+  2RDM  439/620  clusters (5,4,1,5)  0.2 s  elapsed 0:00:22  left ~0:00:09
+  2RDM  440/620  clusters (3,5,1,5)  0.1 s  elapsed 0:00:22  left ~0:00:09
+  2RDM  441/620  clusters (5,2,1,5)  0.4 s  elapsed 0:00:22  left ~0:00:09
+  2RDM  442/620  clusters (1,1,2,5)  0.1 s  elapsed 0:00:22  left ~0:00:09
+  2RDM  443/620  clusters (4,5,1,5)  0.1 s  elapsed 0:00:22  left ~0:00:08
+  2RDM  444/620  clusters (2,5,1,5)  0.3 s  elapsed 0:00:22  left ~0:00:08
+  2RDM  445/620  clusters (2,1,2,5)  0.2 s  elapsed 0:00:22  left ~0:00:08
+  2RDM  446/620  clusters (3,2,2,5)  0.2 s  elapsed 0:00:22  left ~0:00:08
+  2RDM  447/620  clusters (1,2,2,5)  0.3 s  elapsed 0:00:22  left ~0:00:08
+  2RDM  448/620  clusters (3,3,2,5)  0.0 s  elapsed 0:00:22  left ~0:00:08
+  2RDM  449/620  clusters (4,2,2,5)  0.2 s  elapsed 0:00:22  left ~0:00:08
+  2RDM  450/620  clusters (2,3,2,5)  0.2 s  elapsed 0:00:22  left ~0:00:08
+  2RDM  451/620  clusters (4,4,2,5)  0.0 s  elapsed 0:00:22  left ~0:00:08
+  2RDM  452/620  clusters (5,1,2,5)  0.4 s  elapsed 0:00:22  left ~0:00:08
+  2RDM  453/620  clusters (5,3,2,5)  0.1 s  elapsed 0:00:22  left ~0:00:08
+  2RDM  454/620  clusters (3,5,2,5)  0.1 s  elapsed 0:00:22  left ~0:00:08
+  2RDM  455/620  clusters (2,4,2,5)  0.2 s  elapsed 0:00:22  left ~0:00:08
+  2RDM  456/620  clusters (5,4,2,5)  0.2 s  elapsed 0:00:22  left ~0:00:08
+  2RDM  457/620  clusters (1,1,3,5)  0.1 s  elapsed 0:00:23  left ~0:00:08
+  2RDM  458/620  clusters (4,5,2,5)  0.1 s  elapsed 0:00:23  left ~0:00:08
+  2RDM  459/620  clusters (3,1,3,5)  0.1 s  elapsed 0:00:23  left ~0:00:08
+  2RDM  460/620  clusters (1,5,2,5)  0.3 s  elapsed 0:00:23  left ~0:00:08
+  2RDM  461/620  clusters (2,2,3,5)  0.1 s  elapsed 0:00:23  left ~0:00:07
+  2RDM  462/620  clusters (5,1,3,5)  0.1 s  elapsed 0:00:23  left ~0:00:07
+  2RDM  463/620  clusters (3,2,3,5)  0.1 s  elapsed 0:00:23  left ~0:00:07
+  2RDM  464/620  clusters (4,3,3,5)  0.1 s  elapsed 0:00:23  left ~0:00:07
+  2RDM  465/620  clusters (5,2,3,5)  0.1 s  elapsed 0:00:23  left ~0:00:07
+  2RDM  466/620  clusters (3,4,3,5)  0.0 s  elapsed 0:00:23  left ~0:00:07
+  2RDM  467/620  clusters (4,4,3,5)  0.0 s  elapsed 0:00:23  left ~0:00:07
+  2RDM  468/620  clusters (1,3,3,5)  0.2 s  elapsed 0:00:23  left ~0:00:07
+  2RDM  469/620  clusters (2,3,3,5)  0.1 s  elapsed 0:00:23  left ~0:00:07
+  2RDM  470/620  clusters (5,4,3,5)  0.1 s  elapsed 0:00:23  left ~0:00:07
+  2RDM  471/620  clusters (4,5,3,5)  0.0 s  elapsed 0:00:23  left ~0:00:07
+  2RDM  472/620  clusters (1,5,3,5)  0.1 s  elapsed 0:00:23  left ~0:00:07
+  2RDM  473/620  clusters (2,5,3,5)  0.1 s  elapsed 0:00:23  left ~0:00:07
+  2RDM  474/620  clusters (1,1,4,5)  0.1 s  elapsed 0:00:23  left ~0:00:07
+  2RDM  475/620  clusters (4,1,4,5)  0.1 s  elapsed 0:00:23  left ~0:00:07
+  2RDM  476/620  clusters (2,2,4,5)  0.1 s  elapsed 0:00:23  left ~0:00:07
+  2RDM  477/620  clusters (3,3,4,5)  0.0 s  elapsed 0:00:23  left ~0:00:07
+  2RDM  478/620  clusters (5,1,4,5)  0.2 s  elapsed 0:00:23  left ~0:00:06
+  2RDM  479/620  clusters (4,2,4,5)  0.1 s  elapsed 0:00:23  left ~0:00:06
+  2RDM  480/620  clusters (4,3,4,5)  0.0 s  elapsed 0:00:23  left ~0:00:06
+  2RDM  481/620  clusters (5,2,4,5)  0.1 s  elapsed 0:00:23  left ~0:00:06
+  2RDM  482/620  clusters (5,3,4,5)  0.1 s  elapsed 0:00:23  left ~0:00:06
+  2RDM  483/620  clusters (3,4,4,5)  0.1 s  elapsed 0:00:23  left ~0:00:06
+  2RDM  484/620  clusters (1,4,4,5)  0.1 s  elapsed 0:00:23  left ~0:00:06
+  2RDM  485/620  clusters (2,4,4,5)  0.1 s  elapsed 0:00:23  left ~0:00:06
+  2RDM  486/620  clusters (1,5,4,5)  0.1 s  elapsed 0:00:23  left ~0:00:06
+  2RDM  487/620  clusters (3,5,4,5)  0.0 s  elapsed 0:00:23  left ~0:00:06
+  2RDM  488/620  clusters (3,1,5,5)  0.0 s  elapsed 0:00:23  left ~0:00:06
+  2RDM  489/620  clusters (4,1,5,5)  0.0 s  elapsed 0:00:23  left ~0:00:06
+  2RDM  490/620  clusters (2,5,4,5)  0.1 s  elapsed 0:00:23  left ~0:00:06
+  2RDM  491/620  clusters (3,2,5,5)  0.0 s  elapsed 0:00:23  left ~0:00:06
+  2RDM  492/620  clusters (4,2,5,5)  0.0 s  elapsed 0:00:23  left ~0:00:06
+  2RDM  493/620  clusters (2,1,5,5)  0.1 s  elapsed 0:00:23  left ~0:00:06
+  2RDM  494/620  clusters (1,3,5,5)  0.0 s  elapsed 0:00:23  left ~0:00:06
+  2RDM  495/620  clusters (4,3,5,5)  0.0 s  elapsed 0:00:23  left ~0:00:06
+  2RDM  496/620  clusters (2,3,5,5)  0.0 s  elapsed 0:00:23  left ~0:00:05
+  2RDM  497/620  clusters (3,4,5,5)  0.0 s  elapsed 0:00:23  left ~0:00:05
+  2RDM  498/620  clusters (1,4,5,5)  0.0 s  elapsed 0:00:23  left ~0:00:05
+  2RDM  499/620  clusters (2,4,5,5)  0.0 s  elapsed 0:00:23  left ~0:00:05
+  2RDM  500/620  clusters (1,2,5,5)  0.1 s  elapsed 0:00:23  left ~0:00:05
+  2RDM  501/620  clusters (4,3,2,1)  0.2 s  elapsed 0:00:23  left ~0:00:05
+  2RDM  502/620  clusters (3,4,2,1)  0.1 s  elapsed 0:00:23  left ~0:00:05
+  2RDM  503/620  clusters (5,3,2,1)  0.2 s  elapsed 0:00:23  left ~0:00:05
+  2RDM  504/620  clusters (5,4,2,1)  0.2 s  elapsed 0:00:23  left ~0:00:05
+  2RDM  505/620  clusters (3,5,2,1)  0.1 s  elapsed 0:00:24  left ~0:00:05
+  2RDM  506/620  clusters (4,2,3,1)  0.1 s  elapsed 0:00:24  left ~0:00:05
+  2RDM  507/620  clusters (4,5,2,1)  0.2 s  elapsed 0:00:24  left ~0:00:05
+  2RDM  508/620  clusters (5,2,3,1)  0.1 s  elapsed 0:00:24  left ~0:00:05
+  2RDM  509/620  clusters (5,4,3,1)  0.1 s  elapsed 0:00:24  left ~0:00:05
+  2RDM  510/620  clusters (4,5,3,1)  0.1 s  elapsed 0:00:24  left ~0:00:05
+  2RDM  511/620  clusters (2,4,3,1)  0.1 s  elapsed 0:00:24  left ~0:00:05
+  2RDM  512/620  clusters (2,5,3,1)  0.1 s  elapsed 0:00:24  left ~0:00:05
+  2RDM  513/620  clusters (5,3,4,1)  0.0 s  elapsed 0:00:24  left ~0:00:05
+  2RDM  514/620  clusters (3,2,4,1)  0.1 s  elapsed 0:00:24  left ~0:00:05
+  2RDM  515/620  clusters (3,5,4,1)  0.0 s  elapsed 0:00:24  left ~0:00:04
+  2RDM  516/620  clusters (5,2,4,1)  0.1 s  elapsed 0:00:24  left ~0:00:04
+  2RDM  517/620  clusters (2,3,4,1)  0.1 s  elapsed 0:00:24  left ~0:00:04
+  2RDM  518/620  clusters (2,5,4,1)  0.1 s  elapsed 0:00:24  left ~0:00:04
+  2RDM  519/620  clusters (4,3,5,1)  0.0 s  elapsed 0:00:24  left ~0:00:04
+  2RDM  520/620  clusters (2,3,5,1)  0.1 s  elapsed 0:00:24  left ~0:00:04
+  2RDM  521/620  clusters (3,2,5,1)  0.1 s  elapsed 0:00:24  left ~0:00:04
+  2RDM  522/620  clusters (4,2,5,1)  0.2 s  elapsed 0:00:24  left ~0:00:04
+  2RDM  523/620  clusters (3,4,5,1)  0.0 s  elapsed 0:00:24  left ~0:00:04
+  2RDM  524/620  clusters (2,4,5,1)  0.1 s  elapsed 0:00:24  left ~0:00:04
+  2RDM  525/620  clusters (4,3,1,2)  0.1 s  elapsed 0:00:24  left ~0:00:04
+  2RDM  526/620  clusters (5,3,1,2)  0.1 s  elapsed 0:00:24  left ~0:00:04
+  2RDM  527/620  clusters (3,4,1,2)  0.1 s  elapsed 0:00:24  left ~0:00:04
+  2RDM  528/620  clusters (5,4,1,2)  0.1 s  elapsed 0:00:24  left ~0:00:04
+  2RDM  529/620  clusters (3,5,1,2)  0.1 s  elapsed 0:00:24  left ~0:00:04
+  2RDM  530/620  clusters (4,5,1,2)  0.1 s  elapsed 0:00:24  left ~0:00:04
+  2RDM  531/620  clusters (4,1,3,2)  0.1 s  elapsed 0:00:24  left ~0:00:04
+  2RDM  532/620  clusters (5,4,3,2)  0.1 s  elapsed 0:00:24  left ~0:00:04
+  2RDM  533/620  clusters (5,1,3,2)  0.1 s  elapsed 0:00:24  left ~0:00:04
+  2RDM  534/620  clusters (1,4,3,2)  0.1 s  elapsed 0:00:24  left ~0:00:04
+  2RDM  535/620  clusters (4,5,3,2)  0.1 s  elapsed 0:00:24  left ~0:00:03
+  2RDM  536/620  clusters (1,5,3,2)  0.1 s  elapsed 0:00:24  left ~0:00:03
+  2RDM  537/620  clusters (5,3,4,2)  0.0 s  elapsed 0:00:25  left ~0:00:03
+  2RDM  538/620  clusters (3,1,4,2)  0.1 s  elapsed 0:00:25  left ~0:00:03
+  2RDM  539/620  clusters (3,5,4,2)  0.0 s  elapsed 0:00:25  left ~0:00:03
+  2RDM  540/620  clusters (1,3,4,2)  0.1 s  elapsed 0:00:25  left ~0:00:03
+  2RDM  541/620  clusters (5,1,4,2)  0.2 s  elapsed 0:00:25  left ~0:00:03
+  2RDM  542/620  clusters (1,5,4,2)  0.1 s  elapsed 0:00:25  left ~0:00:03
+  2RDM  543/620  clusters (4,3,5,2)  0.1 s  elapsed 0:00:25  left ~0:00:03
+  2RDM  544/620  clusters (3,1,5,2)  0.1 s  elapsed 0:00:25  left ~0:00:03
+  2RDM  545/620  clusters (4,1,5,2)  0.1 s  elapsed 0:00:25  left ~0:00:03
+  2RDM  546/620  clusters (1,3,5,2)  0.1 s  elapsed 0:00:25  left ~0:00:03
+  2RDM  547/620  clusters (3,4,5,2)  0.1 s  elapsed 0:00:25  left ~0:00:03
+  2RDM  548/620  clusters (1,4,5,2)  0.1 s  elapsed 0:00:25  left ~0:00:03
+  2RDM  549/620  clusters (4,2,1,3)  0.1 s  elapsed 0:00:25  left ~0:00:03
+  2RDM  550/620  clusters (5,2,1,3)  0.1 s  elapsed 0:00:25  left ~0:00:03
+  2RDM  551/620  clusters (5,4,1,3)  0.1 s  elapsed 0:00:25  left ~0:00:03
+  2RDM  552/620  clusters (2,4,1,3)  0.1 s  elapsed 0:00:25  left ~0:00:03
+  2RDM  553/620  clusters (4,5,1,3)  0.1 s  elapsed 0:00:25  left ~0:00:03
+  2RDM  554/620  clusters (2,5,1,3)  0.2 s  elapsed 0:00:25  left ~0:00:03
+  2RDM  555/620  clusters (4,1,2,3)  0.1 s  elapsed 0:00:25  left ~0:00:02
+  2RDM  556/620  clusters (5,1,2,3)  0.1 s  elapsed 0:00:25  left ~0:00:02
+  2RDM  557/620  clusters (1,4,2,3)  0.1 s  elapsed 0:00:25  left ~0:00:02
+  2RDM  558/620  clusters (5,4,2,3)  0.1 s  elapsed 0:00:25  left ~0:00:02
+  2RDM  559/620  clusters (4,5,2,3)  0.1 s  elapsed 0:00:25  left ~0:00:02
+  2RDM  560/620  clusters (5,1,4,3)  0.0 s  elapsed 0:00:25  left ~0:00:02
+  2RDM  561/620  clusters (5,2,4,3)  0.1 s  elapsed 0:00:25  left ~0:00:02
+  2RDM  562/620  clusters (1,5,2,3)  0.2 s  elapsed 0:00:25  left ~0:00:02
+  2RDM  563/620  clusters (2,1,4,3)  0.2 s  elapsed 0:00:25  left ~0:00:02
+  2RDM  564/620  clusters (1,5,4,3)  0.1 s  elapsed 0:00:25  left ~0:00:02
+  2RDM  565/620  clusters (1,2,4,3)  0.2 s  elapsed 0:00:25  left ~0:00:02
+  2RDM  566/620  clusters (2,5,4,3)  0.1 s  elapsed 0:00:25  left ~0:00:02
+  2RDM  567/620  clusters (4,1,5,3)  0.0 s  elapsed 0:00:25  left ~0:00:02
+  2RDM  568/620  clusters (4,2,5,3)  0.1 s  elapsed 0:00:25  left ~0:00:02
+  2RDM  569/620  clusters (1,4,5,3)  0.0 s  elapsed 0:00:25  left ~0:00:02
+  2RDM  570/620  clusters (2,4,5,3)  0.0 s  elapsed 0:00:25  left ~0:00:02
+  2RDM  571/620  clusters (2,1,5,3)  0.2 s  elapsed 0:00:25  left ~0:00:02
+  2RDM  572/620  clusters (1,2,5,3)  0.1 s  elapsed 0:00:25  left ~0:00:02
+  2RDM  573/620  clusters (5,3,1,4)  0.0 s  elapsed 0:00:25  left ~0:00:02
+  2RDM  574/620  clusters (3,2,1,4)  0.1 s  elapsed 0:00:25  left ~0:00:02
+  2RDM  575/620  clusters (3,5,1,4)  0.0 s  elapsed 0:00:25  left ~0:00:02
+  2RDM  576/620  clusters (5,2,1,4)  0.1 s  elapsed 0:00:25  left ~0:00:01
+  2RDM  577/620  clusters (2,3,1,4)  0.1 s  elapsed 0:00:26  left ~0:00:01
+  2RDM  578/620  clusters (2,5,1,4)  0.1 s  elapsed 0:00:26  left ~0:00:01
+  2RDM  579/620  clusters (3,1,2,4)  0.1 s  elapsed 0:00:26  left ~0:00:01
+  2RDM  580/620  clusters (5,3,2,4)  0.1 s  elapsed 0:00:26  left ~0:00:01
+  2RDM  581/620  clusters (5,1,2,4)  0.1 s  elapsed 0:00:26  left ~0:00:01
+  2RDM  582/620  clusters (1,3,2,4)  0.1 s  elapsed 0:00:26  left ~0:00:01
+  2RDM  583/620  clusters (3,5,2,4)  0.1 s  elapsed 0:00:26  left ~0:00:01
+  2RDM  584/620  clusters (5,1,3,4)  0.0 s  elapsed 0:00:26  left ~0:00:01
+  2RDM  585/620  clusters (5,2,3,4)  0.1 s  elapsed 0:00:26  left ~0:00:01
+  2RDM  586/620  clusters (1,5,2,4)  0.1 s  elapsed 0:00:26  left ~0:00:01
+  2RDM  587/620  clusters (2,1,3,4)  0.2 s  elapsed 0:00:26  left ~0:00:01
+  2RDM  588/620  clusters (1,2,3,4)  0.1 s  elapsed 0:00:26  left ~0:00:01
+  2RDM  589/620  clusters (1,5,3,4)  0.1 s  elapsed 0:00:26  left ~0:00:01
+  2RDM  590/620  clusters (2,5,3,4)  0.1 s  elapsed 0:00:26  left ~0:00:01
+  2RDM  591/620  clusters (3,1,5,4)  0.1 s  elapsed 0:00:26  left ~0:00:01
+  2RDM  592/620  clusters (3,2,5,4)  0.1 s  elapsed 0:00:26  left ~0:00:01
+  2RDM  593/620  clusters (1,3,5,4)  0.1 s  elapsed 0:00:26  left ~0:00:01
+  2RDM  594/620  clusters (2,1,5,4)  0.1 s  elapsed 0:00:26  left ~0:00:01
+  2RDM  595/620  clusters (2,3,5,4)  0.1 s  elapsed 0:00:26  left ~0:00:01
+  2RDM  596/620  clusters (1,2,5,4)  0.2 s  elapsed 0:00:26  left ~0:00:01
+  2RDM  597/620  clusters (4,3,1,5)  0.1 s  elapsed 0:00:26  left ~0:00:01
+  2RDM  598/620  clusters (3,2,1,5)  0.1 s  elapsed 0:00:26  left ~0:00:00
+  2RDM  599/620  clusters (4,2,1,5)  0.1 s  elapsed 0:00:26  left ~0:00:00
+  2RDM  600/620  clusters (2,3,1,5)  0.1 s  elapsed 0:00:26  left ~0:00:00
+  2RDM  601/620  clusters (3,4,1,5)  0.1 s  elapsed 0:00:26  left ~0:00:00
+  2RDM  602/620  clusters (2,4,1,5)  0.2 s  elapsed 0:00:26  left ~0:00:00
+  2RDM  603/620  clusters (3,1,2,5)  0.1 s  elapsed 0:00:26  left ~0:00:00
+  2RDM  604/620  clusters (4,1,2,5)  0.1 s  elapsed 0:00:26  left ~0:00:00
+  2RDM  605/620  clusters (4,3,2,5)  0.0 s  elapsed 0:00:26  left ~0:00:00
+  2RDM  606/620  clusters (1,3,2,5)  0.2 s  elapsed 0:00:26  left ~0:00:00
+  2RDM  607/620  clusters (3,4,2,5)  0.1 s  elapsed 0:00:26  left ~0:00:00
+  2RDM  608/620  clusters (4,1,3,5)  0.0 s  elapsed 0:00:26  left ~0:00:00
+  2RDM  609/620  clusters (4,2,3,5)  0.0 s  elapsed 0:00:26  left ~0:00:00
+  2RDM  610/620  clusters (1,4,2,5)  0.2 s  elapsed 0:00:26  left ~0:00:00
+  2RDM  611/620  clusters (2,1,3,5)  0.2 s  elapsed 0:00:26  left ~0:00:00
+  2RDM  612/620  clusters (1,4,3,5)  0.0 s  elapsed 0:00:26  left ~0:00:00
+  2RDM  613/620  clusters (2,4,3,5)  0.0 s  elapsed 0:00:26  left ~0:00:00
+  2RDM  614/620  clusters (1,2,3,5)  0.2 s  elapsed 0:00:26  left ~0:00:00
+  2RDM  615/620  clusters (3,1,4,5)  0.1 s  elapsed 0:00:26  left ~0:00:00
+  2RDM  616/620  clusters (3,2,4,5)  0.1 s  elapsed 0:00:27  left ~0:00:00
+  2RDM  617/620  clusters (1,3,4,5)  0.1 s  elapsed 0:00:27  left ~0:00:00
+  2RDM  618/620  clusters (2,1,4,5)  0.2 s  elapsed 0:00:27  left ~0:00:00
+  2RDM  619/620  clusters (2,3,4,5)  0.1 s  elapsed 0:00:27  left ~0:00:00
+  2RDM  620/620  clusters (1,2,4,5)  0.1 s  elapsed 0:00:27  left ~0:00:00
+ 28.526393 seconds (86.86 M allocations: 47.171 GiB, 11.75% gc time, 29.61% compilation time)
+ on-cluster 2RDM: 280 (cluster, sector, root) blocks, 4 threads
+  on-cluster   20/280  cluster 1 sector (5, 1) root 3: 1 states 0.0 s  elapsed 0:00:03
+  on-cluster   40/280  cluster 2 sector (5, 1) root 3: 1 states 0.1 s  elapsed 0:00:04
+  on-cluster   60/280  cluster 3 sector (4, 3) root 3: 13 states 0.0 s  elapsed 0:00:04
+  on-cluster   80/280  cluster 4 sector (4, 3) root 2: 13 states 0.0 s  elapsed 0:00:05
+  on-cluster  100/280  cluster 2 sector (2, 7) root 2: 1 states 0.1 s  elapsed 0:00:06
+  on-cluster  120/280  cluster 4 sector (3, 1) root 4: 1 states 0.0 s  elapsed 0:00:06
+  on-cluster  140/280  cluster 4 sector (2, 2) root 2: 4 states 0.0 s  elapsed 0:00:06
+  on-cluster  160/280  cluster 1 sector (2, 4) root 2: 5 states 0.3 s  elapsed 0:00:49
+  on-cluster  180/280  cluster 1 sector (5, 4) root 2: 12 states 8.5 s  elapsed 0:00:58
+  on-cluster  200/280  cluster 2 sector (6, 2) root 3: 3 states 0.3 s  elapsed 0:01:07
+  on-cluster  220/280  cluster 2 sector (4, 5) root 2: 13 states 7.2 s  elapsed 0:01:29
+  on-cluster  240/280  cluster 1 sector (4, 3) root 2: 19 states 2.5 s  elapsed 0:03:09
+  on-cluster  260/280  cluster 2 sector (3, 5) root 2: 13 states 3.1 s  elapsed 0:04:07
+  on-cluster  280/280  cluster 1 sector (3, 6) root 2: 9 states 2.4 s  elapsed 0:04:43
+284.508089 seconds (8.99 G allocations: 211.240 GiB, 30.33% gc time, 5.41% compilation time)
+   root 1  E(TPSCI) = -3344.3012305119  E(RDMs) = -3344.3012305119  diff 4.5e-13  Tr(dm1) = 32.000000
+   root 2  E(TPSCI) = -3344.3010408380  E(RDMs) = -3344.3010408380  diff 4.5e-13  Tr(dm1) = 32.000000
+   root 3  E(TPSCI) = -3344.3006555084  E(RDMs) = -3344.3006555084  diff 0.0e+00  Tr(dm1) = 32.000000
+   root 4  E(TPSCI) = -3344.3000655358  E(RDMs) = -3344.3000655358  diff 0.0e+00  Tr(dm1) = 32.000000
+ wrote svp/M50/rdms_t00.npz
+
+ |..................................do batched PT2......................................
+ thresh_foi    :1.0e-9
+ prescreen     :true
+ H0            :Hcmf
+ nbody         :4
+ Norms of input states:
+   1.00000000
+   1.00000000
+   1.00000000
+   1.00000000
+ Compute <0|H0|0>:                                   0.381501 seconds (8.87 M allocations: 269.907 MiB, 12.98% gc time)
+ Compute <0|H|0>:                                   43.807128 seconds (419.84 M allocations: 11.889 GiB, 4.25% gc time)
+ Number of jobs:    39245
+ Number of threads: 4
+   |----------------------------------------------------------------------------------------------------|
+   |0%                                                                                              100%|
+   |--------
+[2346] signal (15): Terminated
+in expression starting at /home/user/pycmf/examples/cr2_32e38o/tpsci_m.jl:102
+unknown function (ip: 0x7f328d698e2f)
+pthread_cond_wait at /lib/x86_64-linux-gnu/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:883
+jl_gc_mark_threadfun at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/partr.c:139
+unknown function (ip: 0x7f328d69cb63)
+unknown function (ip: 0x7f328d729e8b)
+unknown function (ip: (nil))
+dgemv_n_COOPERLAKE at /opt/julia-1.10.10/bin/../lib/julia/libopenblas64_.so (unknown line)
+dgemv_64_ at /opt/julia-1.10.10/bin/../lib/julia/libopenblas64_.so (unknown line)
+gemv! at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/usr/share/julia/stdlib/v1.10/LinearAlgebra/src/blas.jl:667
+gemv! at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/usr/share/julia/stdlib/v1.10/LinearAlgebra/src/matmul.jl:415
+generic_matvecmul! at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/usr/share/julia/stdlib/v1.10/LinearAlgebra/src/matmul.jl:71 [inlined]
+mul! at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/usr/share/julia/stdlib/v1.10/LinearAlgebra/src/matmul.jl:66 [inlined]
+mul! at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/usr/share/julia/stdlib/v1.10/LinearAlgebra/src/matmul.jl:237 [inlined]
+#contract_matvec_thread#522 at /home/user/TPSChem.jl/src/core/tpsci_matvec_thread.jl:548
+contract_matvec_thread at /home/user/TPSChem.jl/src/core/tpsci_matvec_thread.jl:420
+unknown function (ip: 0x7f32503e26fb)
+_jl_invoke at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/gf.c:2895 [inlined]
+ijl_apply_generic at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/gf.c:3077
+_pt2_job at /home/user/TPSChem.jl/src/core/tpsci_pt2_energy.jl:216
+unknown function (ip: 0x7f32503cf99a)
+_jl_invoke at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/gf.c:2895 [inlined]
+ijl_apply_generic at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/gf.c:3077
+macro expansion at /home/user/TPSChem.jl/src/core/tpsci_pt2_energy.jl:148 [inlined]
+#1630#threadsfor_fun#555 at ./threadingconstructs.jl:215
+#1630#threadsfor_fun at ./threadingconstructs.jl:182 [inlined]
+#1 at ./threadingconstructs.jl:154
+unknown function (ip: 0x7f32503ceab2)
+_jl_invoke at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/gf.c:2895 [inlined]
+ijl_apply_generic at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/gf.c:3077
+jl_apply at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/julia.h:1982 [inlined]
+start_task at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/task.c:1256
+unknown function (ip: (nil))
+getindex at ./essentials.jl:13 [inlined]
+ht_keyindex at /root/.julia/packages/OrderedCollections/MglBA/src/ordered_dict.jl:248 [inlined]
+haskey at /root/.julia/packages/OrderedCollections/MglBA/src/ordered_dict.jl:400 [inlined]
+_collect_significant_thread! at /home/user/TPSChem.jl/src/core/tpsci_matvec_thread.jl:869
+unknown function (ip: 0x7f32503fc4b3)
+_jl_invoke at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/gf.c:2895 [inlined]
+ijl_apply_generic at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/gf.c:3077
+#contract_matvec_thread#522 at /home/user/TPSChem.jl/src/core/tpsci_matvec_thread.jl:572
+contract_matvec_thread at /home/user/TPSChem.jl/src/core/tpsci_matvec_thread.jl:420
+unknown function (ip: 0x7f32503e26fb)
+_jl_invoke at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/gf.c:2895 [inlined]
+ijl_apply_generic at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/gf.c:3077
+_pt2_job at /home/user/TPSChem.jl/src/core/tpsci_pt2_energy.jl:216
+unknown function (ip: 0x7f32503cf99a)
+_jl_invoke at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/gf.c:2895 [inlined]
+ijl_apply_generic at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/gf.c:3077
+macro expansion at /home/user/TPSChem.jl/src/core/tpsci_pt2_energy.jl:148 [inlined]
+#1630#threadsfor_fun#555 at ./threadingconstructs.jl:215
+#1630#threadsfor_fun at ./threadingconstructs.jl:182 [inlined]
+#1 at ./threadingconstructs.jl:154
+unknown function (ip: 0x7f32503ceab2)
+_jl_invoke at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/gf.c:2895 [inlined]
+ijl_apply_generic at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/gf.c:3077
+jl_apply at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/julia.h:1982 [inlined]
+start_task at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/task.c:1256
+unknown function (ip: (nil))
+getindex at ./essentials.jl:13 [inlined]
+getindex at /root/.julia/packages/OrderedCollections/MglBA/src/ordered_dict.jl:387
+maybeview at ./views.jl:147 [inlined]
+dotview at ./broadcast.jl:1244 [inlined]
+_collect_significant_thread! at /home/user/TPSChem.jl/src/core/tpsci_matvec_thread.jl:872
+unknown function (ip: 0x7f32503fc4b3)
+_jl_invoke at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/gf.c:2895 [inlined]
+ijl_apply_generic at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/gf.c:3077
+#contract_matvec_thread#522 at /home/user/TPSChem.jl/src/core/tpsci_matvec_thread.jl:572
+contract_matvec_thread at /home/user/TPSChem.jl/src/core/tpsci_matvec_thread.jl:420
+unknown function (ip: 0x7f32503e26fb)
+_jl_invoke at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/gf.c:2895 [inlined]
+ijl_apply_generic at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/gf.c:3077
+_pt2_job at /home/user/TPSChem.jl/src/core/tpsci_pt2_energy.jl:216
+unknown function (ip: 0x7f32503cf99a)
+_jl_invoke at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/gf.c:2895 [inlined]
+ijl_apply_generic at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/gf.c:3077
+macro expansion at /home/user/TPSChem.jl/src/core/tpsci_pt2_energy.jl:148 [inlined]
+#1630#threadsfor_fun#555 at ./threadingconstructs.jl:215
+#1630#threadsfor_fun at ./threadingconstructs.jl:182 [inlined]
+#1 at ./threadingconstructs.jl:154
+unknown function (ip: 0x7f32503ceab2)
+_jl_invoke at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/gf.c:2895 [inlined]
+ijl_apply_generic at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/gf.c:3077
+jl_apply at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/julia.h:1982 [inlined]
+start_task at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/task.c:1256
+unknown function (ip: (nil))
+* at ./float.jl:411 [inlined]
+* at ./operators.jl:587 [inlined]
+_broadcast_getindex_evalf at ./broadcast.jl:709 [inlined]
+_broadcast_getindex at ./broadcast.jl:682 [inlined]
+_getindex at ./broadcast.jl:706 [inlined]
+_getindex at ./broadcast.jl:705 [inlined]
+_broadcast_getindex at ./broadcast.jl:681 [inlined]
+getindex at ./broadcast.jl:636 [inlined]
+macro expansion at ./broadcast.jl:1004 [inlined]
+macro expansion at ./simdloop.jl:77 [inlined]
+copyto! at ./broadcast.jl:1003 [inlined]
+copyto! at ./broadcast.jl:956 [inlined]
+materialize! at ./broadcast.jl:914 [inlined]
+materialize! at ./broadcast.jl:911 [inlined]
+#upper_bound2_thread#541 at /home/user/TPSChem.jl/src/core/tpsci_matvec_thread.jl:1092
+upper_bound2_thread at /home/user/TPSChem.jl/src/core/tpsci_matvec_thread.jl:1039 [inlined]
+#contract_matvec_thread#522 at /home/user/TPSChem.jl/src/core/tpsci_matvec_thread.jl:475
+contract_matvec_thread at /home/user/TPSChem.jl/src/core/tpsci_matvec_thread.jl:420
+unknown function (ip: 0x7f32503e26fb)
+_jl_invoke at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/gf.c:2895 [inlined]
+ijl_apply_generic at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/gf.c:3077
+_pt2_job at /home/user/TPSChem.jl/src/core/tpsci_pt2_energy.jl:216
+unknown function (ip: 0x7f32503cf99a)
+_jl_invoke at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/gf.c:2895 [inlined]
+ijl_apply_generic at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/gf.c:3077
+macro expansion at /home/user/TPSChem.jl/src/core/tpsci_pt2_energy.jl:148 [inlined]
+#1630#threadsfor_fun#555 at ./threadingconstructs.jl:215
+#1630#threadsfor_fun at ./threadingconstructs.jl:182 [inlined]
+#1 at ./threadingconstructs.jl:154
+unknown function (ip: 0x7f32503ceab2)
+_jl_invoke at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/gf.c:2895 [inlined]
+ijl_apply_generic at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/gf.c:3077
+jl_apply at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/julia.h:1982 [inlined]
+start_task at /cache/build/builder-amdci5-7/julialang/julia-release-1-dot-10/src/task.c:1256
+unknown function (ip: (nil))
+Allocations: 37634280663 (Pool: 37632521334; Big: 1759329); GC: 13843
