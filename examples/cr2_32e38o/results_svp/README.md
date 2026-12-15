@@ -81,3 +81,5 @@ Same integrals (`cmf_32e38o.npz`) for every M, thresholds 1e-3, 8e-4, 6e-4, PT2 
 
 M = 75 was killed for lack of memory (14 GB of the 15 GB container) while building the cluster operators,
 before TPSCI (`tpsci_M75_oom.log`).
+
+Functional-by-functional comparison over M: `pdft_by_functional.md` (`python3 pdft_by_functional.py svp`).
