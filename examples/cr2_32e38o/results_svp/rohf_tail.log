@@ -1,0 +1,3 @@
+    if not mf.converged:
+log('ooCMF E = %.10f  converged %s' % (e, cmf.converged))
+json.dump({'basis': args.basis, 'nao': mol.nao, 'e_rohf': mf.e_tot, 'e_cmf': e, 'converged': bool(cmf.converged),

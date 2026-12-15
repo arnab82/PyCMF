@@ -1,0 +1,20 @@
+output file: svp/pyscf.log
+[     0 s] def2-svp: 665 AOs, 264 electrons
+[  1052 s] ROHF -3343.9294537746  converged True
+[  1052 s] active space: (32e, 38o), clusters [10, 10, 6, 6, 6], 116 doubly occupied, 511 virtual
+overwrite output file: svp/pyscf.log
+[     0 s] def2-svp: 665 AOs, 264 electrons
+[     0 s] ROHF -3343.9294537746 (svp/rohf.chk)
+[     1 s] orbitals from svp/cmf_orbitals.npy
+[     1 s] active space: (32e, 38o), clusters [10, 10, 6, 6, 6], 116 doubly occupied, 511 virtual
+overwrite output file: svp/pyscf.log
+[     0 s] def2-svp: 665 AOs, 264 electrons
+[     0 s] ROHF -3343.9294537746 (svp/rohf.chk)
+[     0 s] orbitals from svp/cmf_orbitals.npy
+[     0 s] active space: (32e, 38o), clusters [10, 10, 6, 6, 6], 116 doubly occupied, 511 virtual
+overwrite output file: svp/pyscf.log
+[     0 s] def2-svp: 665 AOs, 264 electrons
+[     0 s] ROHF -3343.9294537746 (svp/rohf.chk)
+[     0 s] orbitals from svp/cmf_orbitals.npy
+[     0 s] active space: (32e, 38o), clusters [10, 10, 6, 6, 6], 116 doubly occupied, 511 virtual
+[    62 s] ooCMF E = -3344.2845173020  converged True

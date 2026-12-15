@@ -1,0 +1,31 @@
+# Cr2 (32e, 38o), def2-SVP: ooCMF and TPSCI M = 50
+
+Logs of the def2-SVP runs of this folder's scripts (`../make_integrals.py`, `../newton_diis_cr2.py`, `../tpsci_m.jl`).
+The large files (ROHF checkpoint, orbitals, integrals, TPSCI states) are not in the repository; they are reproduced by
+`python ../make_integrals.py --basis def2-svp --out svp` (ROHF ~17 min, ooCMF ~2.5 h on 4 cores).
+
+## ROHF
+
+18 cycles, E = -3343.9294537746 Eh (high spin, S = 3, density fitted with def2-universal-jkfit).
+
+## ooCMF (trust-region Newton)
+
+| file | iterations | E / Eh | \|g\| |
+|---|---|---|---|
+| `oocmf_newton_iter00-07.log` | 0-7 | -3344.135060 -> -3344.244511 | 2.0e-1 -> 2.8e-2 |
+| `oocmf_newton_iter07-84.log` | 7-84 (restart after a container restart) | -> -3344.284516907 | -> 1.3e-4 |
+| `oocmf_newton_diis_from84.log` | 84-105, `newton-diis` | -> -3344.284517302 | 6.5e-5 |
+
+From |g| ~ 1e-3 on, Newton converges slowly: the actual/predicted energy ratio stays at 1.8-1.95, the step comes from
+1-2 CG iterations, and |g| oscillates between 3e-5 and 1.6e-4 while E drops by 1e-8 to 1e-7 Eh per iteration.
+
+`newton-diis` from the iteration-84 orbitals took two DIIS steps (iterations 2-3), then fell back to plain Newton for
+the rest; it did not change this behavior (|g| still 3e-5 to 8e-5, ratio ~1.9). The run was stopped at iteration 21.
+
+The integrals (`make_integrals.log`) were written from these orbitals with `--conv-tol-grad 1e-4`:
+E(ooCMF) = -3344.2845173020 Eh, |g| = 6.5e-5. The remaining energy change per iteration (~1e-8 Eh) is far below
+1 cm-1 in J (4.6e-6 Eh).
+
+## TPSCI, M = 50
+
+`TPSCI_M=50 TPSCI_PT2=0`, thresholds 1e-3, 8e-4, 6e-4, 4e-4, 2e-4, 4 roots: see `tpsci_M50.log` once it has run.
