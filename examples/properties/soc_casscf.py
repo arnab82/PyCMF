@@ -43,6 +43,8 @@ def main():
     p.add_argument("--twos", type=int, required=True, help="2S of the ground multiplet (ROHF spin)")
     p.add_argument("--basis", default="def2-svp")
     p.add_argument("--x2c", action="store_true", help="scalar X2C (use a relativistic-contracted basis)")
+    p.add_argument("--df", default="", help="density fitting of ROHF and CASSCF with this auxiliary basis "
+                                            "(e.g. def2-universal-jkfit); needed beyond ~300 AOs")
     p.add_argument("--ncas", type=int, required=True)
     p.add_argument("--nelecas", type=int, required=True)
     p.add_argument("--avas", default="", help="AVAS labels, e.g. 'Cr 3d' (else ROHF orbitals around the HOMO)")
@@ -62,6 +64,8 @@ def main():
     mf = scf.ROHF(mol)
     if a.x2c:
         mf = mf.x2c()
+    if a.df:
+        mf = mf.density_fit(auxbasis=a.df)   # CASSCF / CASCI of a DF mean field use the same fitting
     mf = mf.newton() if mol.nao > 400 else mf
     mf.chkfile = os.path.splitext(a.out)[0] + "_rohf.chk"
     mf.kernel()

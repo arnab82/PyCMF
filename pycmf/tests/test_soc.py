@@ -85,3 +85,24 @@ def test_wigner_eckart_assembly(sym, spin, nel, roots):
     assert np.allclose(res['e'], ref['e'], atol=1e-10)
     for k in ('SO', 'L', 'S'):
         assert np.allclose(res['mats'][k], ref['mats'][k], atol=1e-9), k
+
+
+@pytest.mark.parametrize("atom,ncas,nel,R", [("H", 2, 2, 4.0), ("Li", 4, 6, 10.0)])
+def test_ssc_point_dipole_limit(atom, ncas, nel, R):
+    """First-order SSC D of a triplet of two distant atoms = point dipoles, D = -3/2 (g^2 alpha^2 / 4) / R^3
+    (Li: the 1s pairs are active, so the alpha-beta part of the spin density must cancel them)."""
+    from pyscf import fci
+    mol = gto.M(atom=f"{atom} 0 0 0; {atom} 0 0 {R}", basis="cc-pvdz", spin=2, verbose=0)
+    mf = scf.ROHF(mol).run()
+    mc = mcscf.CASCI(mf, ncas, nel)
+    mc.ncore = 0
+    h1, ec = mc.get_h1eff()
+    h2 = mc.get_h2eff()
+    vec, ne = soc.spin_states(h1, h2, ncas, nel, 2, 1, ecore=ec)[0].vecs[2]
+    _, (aa, ab, bb) = fci.direct_spin1.make_rdm12s(vec, ncas, ne)
+    D = soc.ssc_dtensor(soc.ssc_integrals(mol, mf.mo_coeff[:, :ncas]), aa, ab, bb, 1.0)
+    Dax, E, axes = soc.dtensor_parameters(D)
+    ref = -1.5 * soc.G_E ** 2 * soc.ALPHA2 / 4 / (R / 0.52917721092) ** 3
+    assert Dax == pytest.approx(ref, rel=2e-3)
+    assert E == pytest.approx(0, abs=1e-12)
+    assert abs(axes[2, 2]) == pytest.approx(1, abs=1e-8)

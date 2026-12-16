@@ -239,6 +239,51 @@ def si_soc(states, h_so_mo, norb, energies=None, extra_ops=None):
     return dict(e=e, c=c, H=H, mats=mats, basis=[(i, m2) for i, m2, _, _ in basis], states=states)
 
 
+# ----------------------------------------------------------------------------------------------- spin-spin coupling
+def ssc_integrals(mol, mo, atoms=None):
+    """(pq|f_kl|rs) (3, 3, n, n, n, n), f_kl = d/dr1_k d/dr2_l (1/r12): the traceless part equals the dipolar
+    (delta_kl r^2 - 3 r_k r_l) / r^5 (the contact term is isotropic). atoms: restrict the AOs to these atoms
+    (local SSC for large molecules; the MO coefficients are truncated to them)."""
+    from pyscf import gto, ao2mo
+    if atoms is not None:
+        atoms = sorted(atoms)
+        sl = mol.aoslice_by_atom()
+        rows = np.concatenate([np.arange(sl[a, 2], sl[a, 3]) for a in atoms])
+        sub = mol.copy()
+        sub.build(atom=[(mol.atom_symbol(a), mol.atom_coord(a)) for a in atoms], unit="Bohr", basis=mol.basis,
+                  charge=0, spin=None, verbose=0)
+        mol, mo = sub, mo[rows]
+    n = mo.shape[1]
+    I = ao2mo.general(mol, (mo, mo, mo, mo), intor="int2e_ip1ip2", comp=9, aosym="s1", compact=False)
+    I = I.reshape(3, 3, n, n, n, n)
+    return I + I.transpose(0, 1, 3, 2, 4, 5) + I.transpose(0, 1, 2, 3, 5, 4) + I.transpose(0, 1, 3, 2, 5, 4)
+
+
+def ssc_dtensor(fint, dm2aa, dm2ab, dm2bb, S):
+    """First-order spin-spin D tensor (Hartree, traceless) of the M_S = S component of a spin-S state.
+
+    fint: ssc_integrals; dm2xy[p,q,r,s] = <a+_p,x a+_r,y a_s,y a_q,x> (pyscf make_rdm12s). With the rank-2 spin
+    density Q = 2/3 G^zz - 1/3 (G^xx + G^yy),
+        D_kl = 3 g_e^2 alpha^2 / (8 S (2S - 1)) sum_pqrs (pq|f_kl|rs) Q_pqrs
+    (H_SS = g_e^2 alpha^2 / 4 sum_{i<j} s_i.T_ij.s_j, Wigner-Eckart for the rank-2 spin part).
+    """
+    dm2ba = dm2ab.transpose(2, 3, 0, 1)
+    gzz = 0.25 * (dm2aa + dm2bb - dm2ab - dm2ba)
+    gxy = -0.5 * (dm2ab.transpose(0, 3, 2, 1) + dm2ab.transpose(2, 1, 0, 3))
+    Q = 2 / 3 * gzz - 1 / 3 * gxy
+    D = 3 * G_E ** 2 * ALPHA2 / (8 * S * (2 * S - 1)) * np.einsum("klpqrs,pqrs->kl", fint, Q)
+    D = 0.5 * (D + D.T)
+    return D - np.trace(D) / 3 * np.eye(3)
+
+
+def dtensor_parameters(D):
+    """D (axial, |Dzz| largest) and E (>= 0) of a traceless symmetric tensor, and its principal axes."""
+    d, vec = np.linalg.eigh(D)
+    order = np.argsort(abs(d))
+    dx, dy, dz = d[order]
+    return 1.5 * dz, abs(0.5 * (dx - dy)), vec[:, order]
+
+
 # ----------------------------------------------------------------------------------------------- SI-SOC from densities
 def clebsch_gordan(j1, m1, j2, m2, J, M):
     """<j1 m1; j2 m2 | J M> (Condon-Shortley), half-integers allowed (Racah's formula)."""
