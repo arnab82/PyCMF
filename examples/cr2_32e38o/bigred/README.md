@@ -31,6 +31,19 @@ more than 14 GB just for the cluster operators. Starting with `./submit.sh 75` a
 `sacct -j <id> -o JobID,MaxRSS,Elapsed` before submitting the larger M is the safer order. Partition `general`,
 time 2 days; change them if your allocation has other limits.
 
+## On a local computer (Linux or macOS)
+
+`setup.sh` puts everything in `$HOME/cr2_svp` when there is no `/N/slate`; it needs `julia` on the PATH (juliaup:
+`curl -fsSL https://install.julialang.org | sh`) and a Python with pyscf wheels (3.10-3.12: `PYTHON=python3.12
+./setup.sh`). Then
+
+```bash
+caffeinate -i ./run_local.sh 75 > run_M75.log 2>&1 &     # macOS; elsewhere nohup instead of caffeinate -i
+```
+
+uses 75% of the RAM (`MEM_GB` to change) and all performance cores (`THREADS`). M = 75 needed more than 14 GB for
+the cluster operators alone; 32 GB should be enough for it, not for M >= 100.
+
 ## Results
 
 Each job's output is `cr2_M<M>_<jobid>.out` here, with
