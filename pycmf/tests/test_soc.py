@@ -38,6 +38,6 @@ def test_carbon_fine_structure():
 
 def test_boron_g_factor():
     r = _atom("B", 1, 1, [(1, 3)])
-    _, Ct, idx, _ = soc.effective_hamiltonian(r, 0, 2)
+    _, Ct, idx, _ = soc.effective_hamiltonian(r, 0, 2, select="lowest")
     g = soc.gtensor_principal(soc.fit_gtensor(r, Ct, idx, 0.5))
     assert np.allclose(g, 0.6659, atol=2e-3)  # 2P1/2: g_J = 2/3 (with g_e)

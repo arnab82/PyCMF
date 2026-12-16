@@ -208,18 +208,23 @@ def si_soc(states, h_so_mo, norb, energies=None, extra_ops=None):
     return dict(e=e, c=c, H=H, mats=mats, basis=[(i, m2) for i, m2, _, _ in basis], states=states)
 
 
-def effective_hamiltonian(res, model_state, nso):
-    """des Cloizeaux effective Hamiltonian of the lowest `nso` SO states on the |S, M> of spin-free `model_state`.
+def effective_hamiltonian(res, model_state, nso, select="weight"):
+    """des Cloizeaux effective Hamiltonian of the `nso` SO states (largest model weight) on the |S, M> of spin-free `model_state`.
 
     Returns Heff (model basis ordered M = S..-S), the transformed SO vectors, and the projection norm (quality).
     """
     idx = [k for k, (i, _) in enumerate(res['basis']) if i == model_state]
-    C = res['c'][idx, :nso]  # model x SO
+    # SO states with the largest weight on the model space (the model multiplet need not be the lowest)
+    wgt = (abs(res['c'][idx, :]) ** 2).sum(axis=0)
+    # "lowest" for orbitally degenerate terms (e.g. atoms), where one spatial component is not the model
+    sel = np.arange(nso) if select == "lowest" else np.sort(np.argsort(-wgt)[:nso])
+    res['selected'] = sel
+    C = res['c'][idx][:, sel]  # model x SO
     w = np.linalg.svd(C, compute_uv=False)
     ovl = C @ C.conj().T
     s, u = np.linalg.eigh(ovl)
     Ct = u @ np.diag(s ** -0.5) @ u.conj().T @ C
-    Heff = Ct @ np.diag(res['e'][:nso]) @ Ct.conj().T
+    Heff = Ct @ np.diag(res['e'][sel]) @ Ct.conj().T
     return Heff, Ct, idx, w.min() ** 2
 
 
@@ -263,8 +268,7 @@ def fit_dtensor(Heff, S):
 
 def fit_gtensor(res, Ct, idx, S, L_key='L'):
     """g tensor of the model spin S: projected mu_k / mu_B = L_k + g_e S_k  ==  sum_l g_lk S~_l (effective spin)."""
-    nso = Ct.shape[1]
-    c = res['c'][:, :nso]
+    c = res['c'][:, res['selected']]
     Sm = spin_matrices(S)
     g = np.zeros((3, 3))
     for k in range(3):

@@ -12,9 +12,9 @@ container. Check every number against the paper before using it.
 
 | file | what |
 |---|---|
-| `../../pycmf/soc.py` | SOMF integrals (full / one-centre AMFI), spin states with all M_S, SI-SOC with any spin-free diagonal (CASSCF, NEVPT2, TPSCI, PDFT), des Cloizeaux effective Hamiltonian, D and g fits |
+| `../../pycmf/soc.py` | SOMF integrals (full / one-centre AMFI), spin states with all M_S, SI-SOC with any spin-free diagonal (CASSCF, NEVPT2, TPSCI), des Cloizeaux effective Hamiltonian, D and g fits |
 | `../../pycmf/tests/test_soc.py` | C 3P fine structure (Lande 1:3, 15 vs exp 16.4 cm-1), B 2P1/2 g = 0.666 |
-| `soc_casscf.py` | driver: xyz -> SA-CASSCF -> SI-SOC -> D, E, g of the ground multiplet; `--replace i:Ga` builds the single-ion fragment of a pair; `--energies` swaps in NEVPT2/PDFT diagonals |
+| `soc_casscf.py` | driver: xyz -> SA-CASSCF -> SI-SOC -> D, E, g of the ground multiplet; `--replace i:Ga` builds the single-ion fragment of a pair; `--energies` swaps in NEVPT2 or TPSCI(+PT2) diagonals |
 
 Checks so far (cc-pVTZ, CASSCF):
 
@@ -43,8 +43,7 @@ Ranked by (measured anisotropy data) x (cluster method adds something) / cost.
   D in Cu(II) carboxylates is negative. Check the size and sign of D before quoting it.
 - Clusters: Cu 3d(+4d) x 2, four carboxylate O2C clusters. This is the 2-metal + bridging-ligand pattern of Cr2,
   only smaller.
-- Problem: the SOC part of D_AB from TPSCI, and whether PT2 or PDFT diagonals recover the dynamic correlation
-  that Maurice found essential.
+- Problem: the SOC part of D_AB from TPSCI (and +PT2), against the dynamic-correlation dependence Maurice found.
 
 ### 2. [Mn2(mu-O)3(tmtacn)2]2+, the d3-d3 analogue of Cr2
 - Mn(IV)2, isoelectronic with Cr(III)2, with the same tmtacn caps and face-sharing bridge, but oxo instead of
@@ -73,8 +72,7 @@ Ranked by (measured anisotropy data) x (cluster method adds something) / cost.
   The protein measures roughly g = 2.04, 1.94, 1.89.
 - This is the main showcase for a cluster method: a large active space (Fe 3d4d + S 3p) where DMRG is the current
   reference, and TPSCI can be compared with it directly (ladder, biquadratic j, g tensor).
-- Problem: are non-Heisenberg ladders and S = 1/2 g anisotropy reproduced at a fraction of the DMRG cost, and do
-  PDFT diagonals change the ladder?
+- Problem: are non-Heisenberg ladders and S = 1/2 g anisotropy reproduced at a fraction of the DMRG cost?
 
 ### 5. Ni(II) dimers (weak exchange, J comparable to D)
 - S = 1 pairs. When J ~ D the giant-spin / strong-exchange projection fails. Ab initio effective Hamiltonians show
@@ -93,7 +91,7 @@ Ranked by (measured anisotropy data) x (cluster method adds something) / cost.
 - Problem: spin-flip (quintet to triplet) SOC inside a pair. TPSCI holds these states naturally as excited local
   cluster states.
 
-### Single-ion validation set (for the SOC/PDFT part, not pairs)
+### Single-ion validation set (for the SOC part, not pairs)
 - Cr(III) S = 3/2: D is small (< 1 cm-1) in octahedral fields and large in organochromium complexes. HFEPR
   (*Organometallics* 2019) gives D >= 3 cm-1; [CrCp2]+ has D = +4.82(1), E = 0, g = 2.00. This gives a Cr(III)
   series from 0.1 to 5 cm-1 for the same code that gives D_loc in the pairs.
@@ -101,23 +99,19 @@ Ranked by (measured anisotropy data) x (cluster method adds something) / cost.
   excited states.
 - Gagliardi group: CMS-PDFT with WSA-CASSCF orbitals gives accurate ZFS (Wu, Zhou, Bao, Gagliardi, JCTC 2022);
   SO-MC-PDFT for ZFS and g (OSTI 1875663; UMN Zeeman paper); MC-PDFT for SIM anisotropy (arXiv:2503.06483).
-  This is the literature our PDFT-SI comparison sits in.
+  Background only: PDFT energies combined with TPSCI spin-orbit couplings are out of scope (Arnab).
 
 ## Problems for a paper (beyond one system)
 
-1. **PDFT state interaction from a cluster wavefunction.** Use TPSCI-PDFT (12 functionals) or PT1-cMF-PDFT energies
-   on the SI-SOC diagonal, with TPSCI spin-orbit couplings off the diagonal. Compare with SA-CASSCF-SOC,
-   NEVPT2-SOC and CMS-PDFT. Systems: the Cr(III) series and O2 for single ions; Cu acetate for the pair. This uses
-   the PDFT work directly, and no cluster-based PDFT-SI exists in the literature.
-2. **Anisotropic exchange: SOC vs dipolar.** Cu acetate, Cr2, Cs3Cr2Cl9/Br9. The dipolar part is exact; the SOC
+1. **Anisotropic exchange: SOC vs dipolar.** Cu acetate, Cr2, Cs3Cr2Cl9/Br9. The dipolar part is exact; the SOC
    part tests the method. Maurice 2011 is the wavefunction reference.
-3. **Non-Heisenberg ladders.** Cr2 (sub-Lande in experiment, super-Lande in TPSCI) and Fe2S2 (DMRG reference).
+2. **Non-Heisenberg ladders.** Cr2 (sub-Lande in experiment, super-Lande in TPSCI) and Fe2S2 (DMRG reference).
    The question is whether the deviation comes from biquadratic exchange, from ligand charge transfer (the O/S
    clusters in TPSCI), or from exchange striction.
-4. **The single ion inside the pair.** Compare D_loc from projecting the pair with D from the fragment where the
+3. **The single ion inside the pair.** Compare D_loc from projecting the pair with D from the fragment where the
    other metal is replaced by Ga or Zn (`--replace`). Experiment uses the same trick (diamagnetic doping), so this
    tests a widely used assumption.
-5. **Transferability of the cluster partition.** One partition recipe (metal 3d4d + one cluster per bridge)
+4. **Transferability of the cluster partition.** One partition recipe (metal 3d4d + one cluster per bridge)
    applied to Cr2 -> Mn2 (d3, oxo) -> Cr2X9 (halide) -> Fe2S2 (thiolate), with the same M-convergence and PDFT
    protocol as the Cr2 J study.
 
