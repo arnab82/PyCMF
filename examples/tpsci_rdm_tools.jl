@@ -300,14 +300,15 @@ end
 """
     intercluster_2rdm(v, cluster_ops, offsets; progress=true, pairs=nothing) -> G (n, n, n, n, P)
 
-With `pairs` = [(I, J), ...] the channels are the transition 2RDMs <I|p'q'sr|J> (not symmetrized; for real states
+With `subset` (indices into the sorted list of cluster combinations, e.g. k:K:ncombos) only those combinations: the
+sum over parts is the full result. With `pairs` = [(I, J), ...] the channels are the transition 2RDMs <I|p'q'sr|J> (not symmetrized; for real states
 <J|p'q'sr|I> = G_IJ[r,s,p,q]); default: the 2RDM of each root.
 
 Inter-cluster blocks of the spin-free 2RDM of each root, G[p,q,r,s,root] = <p'q'sr>, threaded over cluster
 combinations, with a progress line per combination
 """
 function intercluster_2rdm(v::TPSChem.TPSCIstate{T,N,R}, cluster_ops, offsets; progress=true,
-                           kernel=_combination_2rdm_fast!, pairs=nothing) where {T,N,R}
+                           kernel=_combination_2rdm_fast!, pairs=nothing, subset=nothing) where {T,N,R}
     P = pairs === nothing ? R : length(pairs)
     clusters = v.clusters
     n = sum(length(c) for c in clusters)
@@ -315,6 +316,8 @@ function intercluster_2rdm(v::TPSChem.TPSCIstate{T,N,R}, cluster_ops, offsets; p
               if length(unique([cp.idx, cq.idx, cs.idx, cr.idx])) > 1]
     # most expensive first (fewer distinct clusters = larger local operators), for a better load balance
     sort!(combos, by=c -> length(unique([x.idx for x in c])))
+    # subset: indices into this sorted list (e.g. k:K:end), so that the RDM can be built and saved in parts
+    subset === nothing || (combos = combos[subset])
     queue = Channel{Int}(length(combos))
     foreach(i -> put!(queue, i), eachindex(combos))
     close(queue)

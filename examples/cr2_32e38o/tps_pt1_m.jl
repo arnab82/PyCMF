@@ -16,6 +16,8 @@
 # Output in the directory (second argument): rdms_pt1.npz with energies (R,) = E(reference) + h0, e2a (R,) = E2,
 # s2 (R,) of psi0 + psi1, dm1 (n, n, R), dm2 (n, n, n, n, R) spin-free of the normalized psi0 + psi1,
 # G[p,q,r,s] = <p'q'sr>, M, thresh (= thresh_foi), ncfg (configurations of psi0 + psi1); summary.txt.
+# Checkpoints psi1.jld2 and dm2_part_*.jld2 (TPSPT1_RDM_PARTS, 8) let a stopped run continue; they can be deleted
+# once rdms_pt1.npz is written.
 # In tpsci_pdft.py, j_tpsci_var is then J of the reference space and j_tpsci_pt2 J of reference + E2.
 using TPSChem
 using TPSChem.QCBase
@@ -79,6 +81,14 @@ function fit_j(e, s2)
 end
 diagvals(x) = [y isa Number ? y : 0.0 for y in (x isa AbstractMatrix ? diag(x) : x)]
 
+# checkpoints, so that a run stopped by a time limit continues: psi1.jld2 (psi0 + psi1 and its energies), then the
+# inter-cluster 2RDM in TPSPT1_RDM_PARTS parts (8) of the cluster combinations, dm2_part_k_of_K.jld2
+ckpt = joinpath(outdir, "psi1.jld2")
+rdm_parts = parse(Int, get(ENV, "TPSPT1_RDM_PARTS", "8"))
+if isfile(ckpt)
+    psi, e_ref, e2, s2, s2_0, nfois, nrm = (load(ckpt, k) for k in ("psi", "e_ref", "e2", "s2", "s2_0", "nfois", "nrm"))
+    @printf(" psi0 + psi1 from %s\n", ckpt)
+else
 # reference space and psi0
 ref = TPSChem.TPSCIstate(clusters, init_fspace, R=nroots)
 ref = TPSChem.add_spin_focksectors(ref)
@@ -114,12 +124,29 @@ for r in 1:nroots
     TPSChem.scale!(psi, 1 / nrm[r], root=r)
 end
 s2 = diagvals(TPSChem.compute_expectation_value_parallel(psi, cluster_ops, S2op))
+jldsave(ckpt; psi, e_ref=collect(e_ref), e2, s2, s2_0, nfois, nrm=collect(nrm))
+end
 j_ref, j_pt2 = fit_j(collect(e_ref), s2_0), fit_j(collect(e_ref) .+ e2, s2_0)
 @printf(" first-order space: %d configurations; E2 %s; |psi0 + psi1| %s; <S^2> %s\n J(reference) = %.2f, J(reference + E2) = %.2f cm-1\n",
         nfois, round.(e2, digits=8), round.(collect(nrm[1:nroots]), digits=5), round.(s2, digits=3), j_ref, j_pt2)
 flush(stdout)
 
-@time dm2 = intercluster_2rdm(psi, cluster_ops, offsets)
+ncombos = nclus^4 - nclus      # combinations of four clusters, not all the same (as intercluster_2rdm)
+dm2 = nothing
+for k in 1:rdm_parts
+    global dm2
+    f = joinpath(outdir, @sprintf("dm2_part_%d_of_%d.jld2", k, rdm_parts))
+    if isfile(f)
+        part = load(f, "dm2")
+        @printf(" inter-cluster 2RDM part %d/%d from %s\n", k, rdm_parts, f)
+    else
+        @printf(" inter-cluster 2RDM part %d/%d\n", k, rdm_parts)
+        @time part = intercluster_2rdm(psi, cluster_ops, offsets, subset=k:rdm_parts:ncombos)
+        jldsave(f; dm2=part)
+    end
+    dm2 = dm2 === nothing ? part : dm2 .+ part
+    flush(stdout)
+end
 @time oncluster_2rdm!(dm2, psi, cluster_bases, offsets)
 dm1 = cat([sum(dm2[:, q, :, q, r] for q in 1:n) / (nel - 1) for r in 1:nroots]..., dims=3)
 e_rdm = [ints.h0 + sum(ints.h1 .* dm1[:, :, r]) + 0.5 * sum(ints.h2 .* permutedims(dm2[:, :, :, :, r], (1, 3, 2, 4)))
