@@ -76,6 +76,30 @@ small and, for the TPSCI states, of the wrong sign:
 - The cMF reference ladder is exactly Lande and ferromagnetic (J = +12.76): the PT1-cMF summary lists the roots
   in the order S = 3, 2, 1, 0 (the J study's numbers are right; the parser here reverses them).
 
-Local spins and charges (`rdm_analysis.py`): pending the regenerated M = 10, 25 RDMs (`queue_svp.sh "10 25"`).
-The TPSCI states have M_S = 0, so their spin densities vanish; <S_A^2>, <S_A.S_B> and the Cr-O spin correlation
-come from the spin-free 2RDM.
+Local spins and charges (`rdm_analysis.py`, `rdm_M10.md`, `rdm_M25.md`, `rdm_PT1_M10.md`; RDMs regenerated here
+with `queue_svp.sh "10 25"`, energies and J identical to `results_svp`). Total <S^2> from the 2RDM = S(S+1) to 1e-4;
+formulas checked against pyscf FCI.
+
+| | S | <S_Cr^2> (s_eff) | <S_A.S_B> (Heis.) | sum <S_Cr.S_O> | var N(Cr) |
+|---|---|---|---|---|---|
+| TPSCI M = 10 | 0 | 3.7457 (1.4989) | -3.7429 (-3.75) | -0.0056 | 0.0050 |
+| | 3 | 3.7496 (1.4999) | 2.2480 (2.25) | 0.0001 | 0.0027 |
+| TPSCI M = 25 | 0 | 3.7467 (1.4992) | -3.7423 (-3.75) | -0.0087 | 0.0069 |
+| | 1 | 3.7473 | -2.7438 (-2.75) | -0.0078 | 0.0064 |
+| | 2 | 3.7487 | -0.7469 (-0.75) | -0.0059 | 0.0055 |
+| | 3 | 3.7511 (1.5003) | 2.2480 (2.25) | -0.0028 | 0.0041 |
+| PT1-cMF M = 10 | 0 | 3.7475 | -3.7460 | -0.0029 | 0.0026 |
+| | 3 | 3.7496 | 2.2488 | 0.0003 | 0.0014 |
+
+- The states are local s = 3/2 to 0.1%: <S_A.S_B> deviates from the Heisenberg value by < 0.01 and the bridge
+  carries a spin correlation of < 0.01. The cluster basis describes this complex as two Cr(III) S = 3/2 with
+  a weakly polarized bridge, so a spin Hamiltonian in SA, SB is well founded (for the SOC projection of phase 5).
+- The Cr charge fluctuation var N(Cr) (Cr <-> O charge transfer) is largest in S = 0 and falls with S: 0.0069,
+  0.0064, 0.0055, 0.0041 at M = 25, the kinetic (Anderson) exchange in the cluster language. It grows from M = 10 to
+  25 as J does, and PT1-cMF has half of it, as it has a smaller J: a quantitative link between the charge-transfer
+  content and J for the paper (to be followed at M = 50).
+- The three O bridges are C3 equivalent but their spin correlation with each Cr is not equal at M = 10
+  (Cr_A-O: -0.0011, -0.0015, -0.0003 in S = 0) and much closer at M = 25 (-0.0015, -0.0016, -0.0012): a truncation
+  effect of the O cluster states, not of the cMF orbitals.
+- The states have M_S = 0, so their spin densities vanish; spin densities of the M_S = S components need the
+  spin (triplet) density, available once the M_S = 1 components of phase 4 exist.
