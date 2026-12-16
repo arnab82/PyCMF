@@ -41,7 +41,10 @@ def fit_j(levels):
 
 # ---------------------------------------------------------------- the cMF orbitals of make_integrals.py
 orb = np.load(os.path.join(args.dir, 'orbitals.npz'))
-mol = gto.M(atom=str(orb['geometry']), basis=str(orb['basis']), charge=3, spin=6, max_memory=args.max_memory, verbose=0)
+geometry = str(orb['geometry'])
+if not os.path.isfile(geometry):   # absolute path of the machine that wrote orbitals.npz: use the repository's copy
+    geometry = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', os.path.basename(geometry))
+mol = gto.M(atom=geometry, basis=str(orb['basis']), charge=3, spin=6, max_memory=args.max_memory, verbose=0)
 mf = scf.ROHF(mol).density_fit(auxbasis=str(orb['auxbasis']))
 chk = args.rohf_chk or os.path.join(args.dir, 'rohf.chk')
 mf.__dict__.update(lib.chkfile.load(chk, 'scf'))
