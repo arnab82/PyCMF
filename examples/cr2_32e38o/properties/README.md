@@ -130,3 +130,33 @@ ligand orbitals, not 3d + 4d. Consequences: (i) semicore 3p->3d correlation is i
 (ii) only two of the three 3p are active, which breaks the local C3 symmetry; (iii) h_SO is large on them
 (zeta(3p) ~ 1180 cm-1), so their effect on D must be checked (`tpsci_si_soc.py --drop-3p`). Re-running the
 ooCMF with the 3p kept doubly occupied (or all three in) is an option for the property orbitals; to discuss.
+
+### Single-ion D of Cr in the Cr-Ga fragment (`crga_svp/`)
+
+The J-study geometry with Cr atom 1 replaced by Ga(III), charge +3, quartet; def2-SVP, density fitting
+(def2-universal-jkfit), DIIS ROHF (12 min; the second-order ROHF took 25 min per iteration), AVAS Cr 3d with
+threshold 0.5 (0.2 adds the two Cr-L sigma bonding pairs: 7e,7o), CAS(3,5), 10 quartets + 15 doublets,
+SOMF (AMFI) with the ROHF density, SSC with the AOs of Cr and its six donor atoms. 4 cores, 12 GB, cloud.
+
+SA-CASSCF of the 25 states did not finish one macro-iteration in 45 min (665 AOs): the numbers below are CASCI on
+the ROHF/AVAS orbitals (`--casci`), i.e. ligand-field quality.
+
+| | D / cm-1 | E / cm-1 | axis | g_perp, g_par |
+|---|---|---|---|---|
+| SOC (SI, 100 spin-orbit states) | +0.387 | 1e-4 | Cr-Cr (0.7 deg) | 1.9856, 1.9864 |
+| SSC (first order) | +0.136 | 4e-5 | Cr-Cr | |
+| total | **+0.523** | 1e-4 | | |
+| experiment (exp_zfs.md) | +0.80 | 0 (C3) | | |
+
+The spin-free CASCI puts 4T2 at 30,600 cm-1 and 2E at 18,300 cm-1, far above typical Cr(III) N/O values (4T2 ~
+19-21k, 2E ~ 13.5-14.5k cm-1): without orbital relaxation and dynamic correlation the ligand field is too strong,
+and D(SOC), dominated by 4T2 and the doublets, is too small. The next steps for a reference D_loc are
+SA-CASSCF + NEVPT2 diagonal energies (Big Red) or the same on a smaller monomer model.
+
+### What the dimer ZFS needs (phase 2 before phase 5)
+
+The spin-adapted cluster bases solve the lowest-|M_s| sector (4,3) of each Cr cluster for M roots and build (5,2)
+by S+: at M = 10 the (5,2) sector holds 2 quartets (4A2 and one component of 4T2), at M = 25 seven (4A2, 4T2, 4T1).
+The 4T2 states that give most of the single-ion D are therefore incomplete (and C3-broken) at M = 10: the dimer
+SI-SOC needs M >= 25 and the pair states up to 4T2 x 4A2 in the TPSCI roots: 4 (ground) + 8 (2E x 4A2, S = 1, 2)
++ 12 (2T1 x 4A2) + 24 (4T2 x 4A2, S = 0..3) ~ 48 roots, M_S = 0.
