@@ -106,3 +106,39 @@ def test_ssc_point_dipole_limit(atom, ncas, nel, R):
     assert Dax == pytest.approx(ref, rel=2e-3)
     assert E == pytest.approx(0, abs=1e-12)
     assert abs(axes[2, 2]) == pytest.approx(1, abs=1e-8)
+
+
+def _o2(basis="cc-pvdz"):
+    mol = gto.M(atom="O 0 0 0; O 0 0 1.2075", basis=basis, spin=2, verbose=0)
+    return mol, scf.ROHF(mol).run()
+
+
+def test_direct_somf_equals_full():
+    mol, mf = _o2()
+    dm = mf.make_rdm1()
+    dm = dm[0] + dm[1]
+    assert abs(soc.somf_ao(mol, dm, mode="direct") - soc.somf_ao(mol, dm, mode="full")).max() < 1e-12
+
+
+def test_ssc_reference_and_spin_flip_terms():
+    """ROHF determinant of O2 with doubly occupied active orbitals (tests the spin-flip 2-RDM terms):
+    pyscf-properties zfs.uhf.direct_spin_spin gives 1.5059 cm-1 with g = 2; ssc_dtensor uses g_e^2/4.
+    Correlated state: Wigner-Eckart, M = 0 / M = 1 ratio of the rank-2 expectation value = -2."""
+    from pyscf.fci import cistring, direct_spin1
+    mol, mf = _o2()
+    C = mf.mo_coeff[:, 4:10]
+    ci = np.zeros((cistring.num_strings(6, 5), cistring.num_strings(6, 3)))
+    ci[cistring.str2addr(6, 5, 0b011111), cistring.str2addr(6, 3, 0b000111)] = 1
+    f = soc.ssc_integrals(mol, C)
+    _, (aa, ab, bb) = direct_spin1.make_rdm12s(ci, 6, (5, 3))
+    D = soc.ssc_dtensor(f, aa, ab, bb, 1)
+    assert soc.dtensor_parameters(D)[0] * soc.HARTREE2CM == pytest.approx(1.5059 * soc.G_E ** 2 / 4, abs=3e-4)
+    mc = mcscf.CASSCF(mf, 6, 8)
+    mc.fix_spin_(ss=2)
+    mc.kernel()
+    f = soc.ssc_integrals(mol, mc.mo_coeff[:, 4:10])
+    c0, ne0 = soc.lower(mc.ci, 6, (5, 3))
+    d1 = soc.ssc_dtensor(f, *direct_spin1.make_rdm12s(mc.ci, 6, (5, 3))[1], 1)
+    _, (aa, ab, bb) = direct_spin1.make_rdm12s(c0 / np.linalg.norm(c0), 6, ne0)
+    d0 = soc.ssc_dtensor(f, aa, ab, bb, 1)   # same formula on M = 0: rank-2 value scales by (3M^2 - S(S+1)) / S(2S-1)
+    assert d0[2, 2] / d1[2, 2] == pytest.approx(-2.0, abs=1e-5)

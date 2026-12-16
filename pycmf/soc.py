@@ -40,7 +40,9 @@ def _jk_p1vxp1(eri, dm):
 def somf_ao(mol, dm, mode="amfi", one_electron_only=False):
     """SOMF operator h[k] (3, nao, nao), complex Hermitian, Hartree, coupling to s_k.
 
-    dm: spin-summed AO density (core + state-averaged active).  mode: "full" or "amfi" (one-centre 2e).
+    dm: spin-summed AO density (core + state-averaged active).
+    mode: "full" (stored 2e integrals, small bases), "direct" (integral-direct, same result, no storage) or
+    "amfi" (one-centre 2e integrals only).
     """
     h1 = mol.intor_asymmetric('int1e_pnucxp', 3)
     v2 = np.zeros_like(h1)
@@ -49,6 +51,11 @@ def somf_ao(mol, dm, mode="amfi", one_electron_only=False):
             eri = mol.intor('int2e_p1vxp1', 3).reshape((3,) + (mol.nao,) * 4)
             vj, vk = _jk_p1vxp1(eri, dm)
             v2 = vj - 1.5 * vk
+        elif mode == "direct":  # integral-direct, nothing stored: full SOMF for large AO bases
+            from pyscf.scf import jk
+            vj, vk1, vk2 = jk.get_jk(mol, [dm, dm, dm], ['ijkl,lk->ij', 'ijkl,jk->il', 'ijkl,li->kj'],
+                                     intor='int2e_p1vxp1', comp=3, aosym='s1')
+            v2 = vj - 1.5 * (vk1 + vk2)
         elif mode == "amfi":
             ao_loc = mol.ao_loc_nr()
             for ia, (sh0, sh1, p0, p1) in enumerate(mol.aoslice_by_atom()):
