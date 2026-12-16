@@ -10,13 +10,13 @@
 #   $WORKDIR/venv                Python with pyscf (includes mcpdft) and this pycmf checkout (pip install -e)
 # and links ../svp to $WORKDIR/svp, so that queue_svp.sh finds its inputs.
 #
-# Settings (environment): WORKDIR (default /N/slate/$USER/cr2_svp on Big Red, else $HOME/cr2_svp), PYTHON (python3;
+# Settings (environment): WORKDIR (default /N/scratch/$USER/cr2_svp on Big Red, else $HOME/cr2_svp), PYTHON (python3;
 # a version with pyscf wheels, 3.10-3.12, e.g. PYTHON=python3.12), and on Big Red JULIA_MODULE, PYTHON_MODULE (julia,
 # python). Locally julia must be on the PATH (e.g. from juliaup: curl -fsSL https://install.julialang.org | sh).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../../.." && pwd)
-if [ -d /N/slate ]; then WORKDIR=${WORKDIR:-/N/slate/$USER/cr2_svp}; else WORKDIR=${WORKDIR:-$HOME/cr2_svp}; fi
+if [ -d /N/scratch ]; then WORKDIR=${WORKDIR:-/N/scratch/$USER/cr2_svp}; else WORKDIR=${WORKDIR:-$HOME/cr2_svp}; fi
 PYTHON=${PYTHON:-python3}
 mkdir -p "$WORKDIR/svp"
 

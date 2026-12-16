@@ -78,11 +78,12 @@ Compute: phases 1-3 fit in the cloud container (15 GB); dimer TPSCI with many ro
 5. Discussion: what the cluster basis captures (local excitations, ligand-to-metal charge transfer through the O
    clusters), cost vs CASSCF-based approaches.
 
-## Open decisions for Arnab
+## Decisions (Arnab)
 
-- The target journal and the scope: properties only, or also the J method comparison (results_svp) in the same paper.
-- Which experimental data to compare with (to be found in phase 0).
-- Basis for the final numbers (SVP throughout, or TZVP at the end).
+- Scope: properties only. The J method comparison (`results_svp/`) is cited as the starting point, not a section.
+- Target: J. Chem. Theory Comput. (methods with validation: phases 3-4 carry weight).
+- Final numbers in def2-TZVP: new ROHF, ooCMF and integrals with `make_integrals.py --basis def2-tzvp` (Big Red);
+  def2-SVP for development and convergence studies.
 
 ## Status after phases 0-1 and refined plan (properties/README.md has the numbers)
 
@@ -106,6 +107,10 @@ Findings that change the plan:
    triplet densities (the ones that give D) cannot come from M_S = 0 pairs: phase 4 needs the M_S = 1 components,
    either by S+ on the TPSCI states (cluster S+ operators) or by a TPSCI run in the M_S = 1 sector. Phase 4 is then
    mostly assembly + the Wigner-Eckart bookkeeping + the FCI-limit test, not new RDM code.
+   Phase 3 reuses pycmf/soc.py (SOMF / AMFI integrals, CASCI spin states with all M_S, SI-SOC, des Cloizeaux Heff,
+   D and g fits; examples/properties/soc_casscf.py --replace i:Ga for the Cr-Ga single-ion fragment). Missing there:
+   spin-spin coupling, to be added to soc.py rather than to a new module; the TPSCI SI-SOC of phases 4-5 feeds its
+   SI/Heff code with TPSCI transition densities.
 5. Literature full texts are not reachable from the container (publisher hosts and arXiv blocked): Arnab to
    supply PDFs (Riesen & Gudel CPL 1984 and Mol. Phys. 1987, Kremer Inorg. Chem. 1985, Bennie JCTC 2012,
    Wieghardt Inorg. Chem. 1982 and the susceptibility paper) or allow the hosts.
@@ -113,3 +118,7 @@ Findings that change the plan:
 Revised order: phase 2 (excited states, M = 10 then 25: nroots ~ 4 + 8 (2E x 4A2: S = 1, 2) + 2T1 pair states,
 assigned by cluster-state character) -> phase 3 (monomer SOMF + SI-SOC + SSC, D_Cr vs +0.8) -> phase 4 (M_S = 1
 components, assembly, FCI-limit test) -> phase 5 (dimer D1, D2, D3, g_par/g_perp) -> phase 6 (chi T, M(H)).
+All development and M / root convergence in def2-SVP here; the final def2-TZVP numbers with bigred/tzvp/ (step 1:
+ROHF + ooCMF + integrals, 1197 AOs, 19 GB DF tensor, 240 GB node; step 2: TPSCI per M with DIR=tzvp). For the
+properties the TZVP runs additionally need the excited-state roots of phase 2 and the SOMF integrals in the TZVP
+cMF orbitals (pyscf, minutes on one node; the AMFI one-centre variant keeps memory at the monomer level).

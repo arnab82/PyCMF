@@ -23,7 +23,7 @@ cd PyCMF/examples/cr2_32e38o/bigred
 ACCOUNT=<allocation> ./submit.sh    # M = 75 100 125 150; or ./submit.sh 75 to start with one
 ```
 
-Settings: `WORKDIR` (default `/N/slate/$USER/cr2_svp`, where the outputs go; `../svp` links to `$WORKDIR/svp`),
+Settings: `WORKDIR` (default `/N/scratch/$USER/cr2_svp`, where the outputs go; `../svp` links to `$WORKDIR/svp`),
 `JULIA_MODULE` and `PYTHON_MODULE` (default `julia`, `python`; set them if `module load` needs a version).
 
 Resources per M are at the top of `submit.sh`, as guesses: M = 50 used about 10 GB with 4 threads, M = 75 needed
@@ -33,7 +33,7 @@ time 2 days; change them if your allocation has other limits.
 
 ## On a local computer (Linux or macOS)
 
-`setup.sh` puts everything in `$HOME/cr2_svp` when there is no `/N/slate`; it needs `julia` on the PATH (juliaup:
+`setup.sh` puts everything in `$HOME/cr2_svp` when there is no `/N/scratch`; it needs `julia` on the PATH (juliaup:
 `curl -fsSL https://install.julialang.org | sh`) and a Python with pyscf wheels (3.10-3.12: `PYTHON=python3.12
 ./setup.sh`). Then
 

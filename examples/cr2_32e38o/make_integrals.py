@@ -58,13 +58,22 @@ if os.path.exists(chk):
     mf.__dict__.update(lib.chkfile.load(chk, 'scf'))
     log('ROHF %.10f (%s)' % (mf.e_tot, chk))
 else:
-    mf.chkfile = chk
+    # the iterations go to rohf_running.chk (pyscf writes it every cycle), rohf.chk only once converged: an existing
+    # rohf.chk is taken as converged above; a stopped ROHF restarts from rohf_running.chk
+    running = chk[:-4] + '_running.chk' if chk.endswith('.chk') else chk + '_running'
+    mf.chkfile = running
     mf.conv_tol, mf.max_cycle = 1e-9, 200
-    dm0 = mf.from_chk(args.guess_chk) if args.guess_chk else None   # projected into this basis
+    if os.path.exists(running):
+        dm0 = mf.from_chk(running)
+        log('ROHF restarts from %s' % running)
+    else:
+        dm0 = mf.from_chk(args.guess_chk) if args.guess_chk else None   # projected into this basis
     mf.kernel(dm0)
     log('ROHF %.10f  converged %s' % (mf.e_tot, mf.converged))
     if not mf.converged:
         raise RuntimeError('ROHF did not converge')
+    os.replace(running, chk)
+    mf.chkfile = chk
 
 # ---------------------------------------------------------------- AO-cMF (32e, 38o)
 labels = [['0 Cr 3d', '0 Cr 4d'], ['1 Cr 3d', '1 Cr 4d']] + [['%d O 2p' % i, '%d O 3p' % i] for i in (2, 3, 4)]

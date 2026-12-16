@@ -9,7 +9,7 @@
 #SBATCH -o %x_%j.out
 set -uo pipefail
 : "${M:?submit with --export=ALL,M=<M>}"
-WORKDIR=${WORKDIR:-/N/slate/$USER/cr2_svp}
+WORKDIR=${WORKDIR:-/N/scratch/$USER/cr2_svp}
 cd "$SLURM_SUBMIT_DIR/.."                 # examples/cr2_32e38o, where queue_svp.sh and svp -> $WORKDIR/svp are
 module load "${JULIA_MODULE:-julia}" "${PYTHON_MODULE:-python}"
 source "$WORKDIR/venv/bin/activate"
@@ -23,10 +23,10 @@ export PDFT_MEM=$(( mem_gb * 1024 / 2 ))               # MB for pyscf in the PDF
 export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK MKL_NUM_THREADS=$SLURM_CPUS_PER_TASK OPENBLAS_NUM_THREADS=$SLURM_CPUS_PER_TASK
 export JULIA_PKG_OFFLINE=true                          # packages were installed by setup.sh
 
-echo "M = $M on $(hostname), $THREADS threads, ${mem_gb} GB, heap $HEAP, max_mem_ci $TPSCI_MAX_MEM_CI GB, $(date)"
+echo "${DIR:-svp} M = $M on $(hostname), $THREADS threads, ${mem_gb} GB, heap $HEAP, max_mem_ci $TPSCI_MAX_MEM_CI GB, $(date)"
 ./queue_svp.sh "$M"
 status=$?
 echo "M = $M finished with status $status, $(date)"
-grep -h '^t02' "svp/M$M/summary.txt" 2>/dev/null
-cat "svp/PT1_M$M/summary.txt" 2>/dev/null
+grep -h "^t02" "${DIR:-svp}/M$M/summary.txt" 2>/dev/null
+cat "${DIR:-svp}/PT1_M$M/summary.txt" 2>/dev/null
 exit $status
