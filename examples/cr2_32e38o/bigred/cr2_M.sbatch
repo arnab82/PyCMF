@@ -23,10 +23,10 @@ export PDFT_MEM=$(( mem_gb * 1024 / 2 ))               # MB for pyscf in the PDF
 export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK MKL_NUM_THREADS=$SLURM_CPUS_PER_TASK OPENBLAS_NUM_THREADS=$SLURM_CPUS_PER_TASK
 export JULIA_PKG_OFFLINE=true                          # packages were installed by setup.sh
 
-echo "M = $M on $(hostname), $THREADS threads, ${mem_gb} GB, heap $HEAP, max_mem_ci $TPSCI_MAX_MEM_CI GB, $(date)"
+echo "${DIR:-svp} M = $M on $(hostname), $THREADS threads, ${mem_gb} GB, heap $HEAP, max_mem_ci $TPSCI_MAX_MEM_CI GB, $(date)"
 ./queue_svp.sh "$M"
 status=$?
 echo "M = $M finished with status $status, $(date)"
-grep -h '^t02' "svp/M$M/summary.txt" 2>/dev/null
-cat "svp/PT1_M$M/summary.txt" 2>/dev/null
+grep -h "^t02" "${DIR:-svp}/M$M/summary.txt" 2>/dev/null
+cat "${DIR:-svp}/PT1_M$M/summary.txt" 2>/dev/null
 exit $status
