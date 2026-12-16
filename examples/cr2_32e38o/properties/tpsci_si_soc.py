@@ -1,0 +1,66 @@
+"""SI-SOC of the TPSCI states of Cr2 (phase 5): spin-orbit levels, D and g of each pair multiplet.
+
+    python3 tpsci_si_soc.py ../svp/M10/soc_dens_t02.npz ../svp/somf_cmf_amfi.npz [--pt2 ../svp/M10/rdms_t02.npz]
+                            [--drop-3p] [--out result.json]
+
+Densities from ../../properties/tpsci_soc/tpsci_soc_densities.jl (M_S = 0 states and their S+ partners), SOMF from
+somf_cmf.py. Spin-free diagonal: TPSCI variational energies, or TPSCI+PT2 (--pt2: e2a of the rdms file of the same
+threshold). No PDFT energies on the diagonal (Arnab's rule).
+--drop-3p: zero h_SO on the Cr 3p orbitals that the ooCMF rotated into the Cr clusters (orbitals with Cr 3p
+character; see README), to measure their effect.
+For each multiplet S >= 1 of the ground manifold: des Cloizeaux Heff on its 2S+1 components -> D, E (cm-1), axes,
+g (principal values), projection quality.
+"""
+import argparse, json, os, sys
+import numpy as np
+
+here = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(here, "..", "..", ".."))
+from pycmf import soc
+
+CM = soc.HARTREE2CM
+p = argparse.ArgumentParser()
+p.add_argument("dens")
+p.add_argument("somf")
+p.add_argument("--pt2", default="")
+p.add_argument("--drop-3p", action="store_true")
+p.add_argument("--p3-orbitals", default="", help="comma-separated active orbital indices treated as Cr 3p")
+p.add_argument("--out", default="")
+a = p.parse_args()
+
+t = np.load(a.dens)
+s = np.load(a.somf)
+hso, L = s["hso"].copy(), s["L"]
+norb = hso.shape[1]
+if a.drop_3p:
+    idx = [int(x) for x in a.p3_orbitals.split(",")]
+    hso[:, idx, :] = 0
+    hso[:, :, idx] = 0
+s2 = t["s2"]
+spins = np.round((-1 + np.sqrt(1 + 4 * np.maximum(s2, 0)))) / 2
+e = t["e"].copy()
+if a.pt2:
+    e = e + np.load(a.pt2)["e2a"]
+R, dev = soc.reduced_spin_densities(list(spins), t["tz"], t["x"])
+res = soc.si_soc_from_densities(list(spins), e, t["dsf"], R, hso, norb, extra_ops={"L": ("space", L)})
+print(f"roots: S = {spins.tolist()}, |S+psi|^2/S(S+1) = {np.round(t['splus_norm2'], 6).tolist()}, "
+      f"Tz/X consistency {dev:.1e}, anti-Hermitian part of H {res['antihermitian'] * CM:.1e} cm-1")
+print("spin-free (cm-1):", np.round((e - e.min()) * CM, 3).tolist())
+eso = (res["e"] - res["e"][0]) * CM
+print("SO levels (cm-1):", np.round(eso, 4).tolist())
+out = dict(spins=spins.tolist(), e_sf_cm=((e - e.min()) * CM).tolist(), e_so_cm=eso.tolist(), pt2=bool(a.pt2),
+           drop_3p=a.drop_3p, multiplets={})
+for i in np.argsort(e):
+    S = spins[i]
+    if S < 1:
+        continue
+    Heff, Ct, idx, q = soc.effective_hamiltonian(res, i, int(2 * S + 1))
+    D, Dax, E, axes, rms = soc.fit_dtensor(Heff * CM, S)
+    g = soc.fit_gtensor(res, Ct, idx, S)
+    gp = soc.gtensor_principal(g)
+    print(f"  root {i} S = {S:g}: D = {Dax:+.5f} cm-1, E = {E:.5f}, z axis {np.round(axes[:, 2], 3).tolist()}, "
+          f"g = {np.round(gp, 5).tolist()}, projection {q:.6f}, fit rms {rms:.1e}")
+    out["multiplets"][int(i)] = dict(S=S, D=Dax, E=E, D_tensor=D.tolist(), axes=axes.tolist(), g=gp.tolist(),
+                                     g_tensor=g.tolist(), projection=q, rms=rms)
+if a.out:
+    json.dump(out, open(a.out, "w"), indent=1)
