@@ -40,7 +40,9 @@ def _jk_p1vxp1(eri, dm):
 def somf_ao(mol, dm, mode="amfi", one_electron_only=False):
     """SOMF operator h[k] (3, nao, nao), complex Hermitian, Hartree, coupling to s_k.
 
-    dm: spin-summed AO density (core + state-averaged active).  mode: "full" or "amfi" (one-centre 2e).
+    dm: spin-summed AO density (core + state-averaged active).
+    mode: "full" (stored 2e integrals, small bases), "direct" (integral-direct, same result, no storage) or
+    "amfi" (one-centre 2e integrals only).
     """
     h1 = mol.intor_asymmetric('int1e_pnucxp', 3)
     v2 = np.zeros_like(h1)
@@ -49,6 +51,11 @@ def somf_ao(mol, dm, mode="amfi", one_electron_only=False):
             eri = mol.intor('int2e_p1vxp1', 3).reshape((3,) + (mol.nao,) * 4)
             vj, vk = _jk_p1vxp1(eri, dm)
             v2 = vj - 1.5 * vk
+        elif mode == "direct":  # integral-direct, nothing stored: full SOMF for large AO bases
+            from pyscf.scf import jk
+            vj, vk1, vk2 = jk.get_jk(mol, [dm, dm, dm], ['ijkl,lk->ij', 'ijkl,jk->il', 'ijkl,li->kj'],
+                                     intor='int2e_p1vxp1', comp=3, aosym='s1')
+            v2 = vj - 1.5 * (vk1 + vk2)
         elif mode == "amfi":
             ao_loc = mol.ao_loc_nr()
             for ia, (sh0, sh1, p0, p1) in enumerate(mol.aoslice_by_atom()):
@@ -284,3 +291,193 @@ def fit_gtensor(res, Ct, idx, S, L_key='L'):
 
 def gtensor_principal(g):
     return np.sqrt(np.linalg.eigvalsh(g @ g.T))
+
+
+# ----------------------------------------------------------------------------------------------- reduced densities
+# Entry point for wavefunctions that are not CI vectors (TPSCI): only one transition density per pair of spin-free
+# states is needed, between their highest components M = S. The Wigner-Eckart theorem gives all other M.
+#   Spin tensor of a+_p a_q:  T_{+1} = -a+_{pa} a_{qb}/sqrt2,  T_0 = (a+_{pa} a_{qa} - a+_{pb} a_{qb})/2,
+#                             T_{-1} = a+_{pb} a_{qa}/sqrt2
+#   <I S_I M_I| T_k(pq) |J S_J M_J> = <S_J M_J; 1 k | S_I M_I> R^{IJ}_{pq}      (R: reduced triplet density)
+#   H_SO = sum_pq h(pq).s(pq) = sum_pq sum_k (-1)^k h_{-k}(pq) T_k(pq),
+#   h_{+1} = -(h_x + i h_y)/sqrt2, h_0 = h_z, h_{-1} = (h_x - i h_y)/sqrt2.
+from math import factorial, sqrt
+
+
+def clebsch(j1x2, m1x2, j2x2, m2x2, jx2, mx2):
+    """<j1 m1; j2 m2 | j m>, all arguments doubled (integers)."""
+    if m1x2 + m2x2 != mx2 or not abs(j1x2 - j2x2) <= jx2 <= j1x2 + j2x2 or (j1x2 + j2x2 + jx2) % 2:
+        return 0.0
+    if abs(m1x2) > j1x2 or abs(m2x2) > j2x2 or abs(mx2) > jx2:
+        return 0.0
+    f = lambda x2: factorial(x2 // 2)
+    pre = sqrt((jx2 + 1) * f(jx2 + j1x2 - j2x2) * f(jx2 - j1x2 + j2x2) * f(j1x2 + j2x2 - jx2)
+               / f(j1x2 + j2x2 + jx2 + 2))
+    pre *= sqrt(f(jx2 + mx2) * f(jx2 - mx2) * f(j1x2 - m1x2) * f(j1x2 + m1x2) * f(j2x2 - m2x2) * f(j2x2 + m2x2))
+    tot = 0.0
+    for k in range(0, j1x2 + j2x2 + jx2 + 2, 2):
+        a = [k, j1x2 + j2x2 - jx2 - k, j1x2 - m1x2 - k, j2x2 + m2x2 - k, jx2 - j2x2 + m1x2 + k,
+             jx2 - j1x2 - m2x2 + k]
+        if min(a) < 0:
+            continue
+        tot += (-1) ** (k // 2) / np.prod([f(x) for x in a])
+    return pre * tot
+
+
+def reduced_density(blocks, s2_I, s2_J):
+    """Reduced triplet transition density R^{IJ} from spin-block 1-RDMs between the M = S components.
+
+    blocks: dict with any of 'aa', 'bb' (<I|a+_{p a} a_{q a}|J> ...), 'ab' (<I|a+_{p a} a_{q b}|J>), 'ba';
+            bra I at M_I = S_I, ket J at M_J = S_J (s2_* = 2S).  Returns R (norb, norb) or None if it vanishes
+            by symmetry.
+    """
+    k2 = s2_I - s2_J  # 2k
+    if abs(k2) > 2 or k2 % 2:
+        return None
+    if k2 == 0:
+        T = 0.5 * (blocks['aa'] - blocks['bb'])
+    elif k2 == 2:   # k = +1: bra has one more alpha
+        T = -blocks['ab'] / sqrt(2)
+    else:           # k = -1
+        T = blocks['ba'] / sqrt(2)
+    cg = clebsch(s2_J, s2_J, 2, k2, s2_I, s2_I)
+    if abs(cg) < 1e-12:
+        return None   # S_I = S_J = 0
+    return T / cg
+
+
+def si_soc_reduced(s2, energies, red, sf, h_so_mo, L_mo=None):
+    """SI-SOC from reduced densities.
+
+    s2: 2S of each spin-free state; energies: their spin-free energies (any method);
+    red: dict (I, J) -> reduced triplet density R^{IJ} (I <= J suffices; the rest by Hermiticity);
+    sf:  dict (I, J) -> spin-free transition 1-RDM sum_s <I M|a+_{ps} a_{qs}|J M> for S_I = S_J (for L / g), may be {}.
+    Returns the same dict as si_soc (e, c, H, mats with 'SO', 'S', 'L'), so effective_hamiltonian / fit_* apply.
+    """
+    basis = [(i, m2) for i, t in enumerate(s2) for m2 in range(t, -t - 1, -2)]
+    pos = {b: n for n, b in enumerate(basis)}
+    n = len(basis)
+    hs = {+1: -(h_so_mo[0] + 1j * h_so_mo[1]) / sqrt(2), 0: h_so_mo[2], -1: (h_so_mo[0] - 1j * h_so_mo[1]) / sqrt(2)}
+    HSO = np.zeros((n, n), complex)
+    full = dict(red)
+    for (I, J), R in red.items():
+        if (J, I) not in full and R is not None:
+            # R^{JI}_{pq} from Hermiticity: <J M_J|T_k(pq)|I M_I> = (-1)^k <I M_I|T_{-k}(qp)|J M_J>^*
+            # -> R^{JI} = (-1)^{S_I - S_J} sqrt((2S_I+1)/(2S_J+1)) (R^{IJ})^dagger   (CG symmetry)
+            ph = (-1) ** ((s2[I] - s2[J]) // 2) * sqrt((s2[I] + 1) / (s2[J] + 1))
+            full[(J, I)] = ph * R.conj().T
+    for (I, J), R in full.items():
+        if R is None:
+            continue
+        for mI in range(s2[I], -s2[I] - 1, -2):
+            for mJ in range(s2[J], -s2[J] - 1, -2):
+                k2 = mI - mJ
+                if abs(k2) > 2:
+                    continue
+                cg = clebsch(s2[J], mJ, 2, k2, s2[I], mI)
+                if cg == 0:
+                    continue
+                k = k2 // 2
+                HSO[pos[(I, mI)], pos[(J, mJ)]] += (-1) ** k * cg * np.einsum('pq,pq', hs[-k], R)
+    S = np.zeros((3, n, n), complex)
+    for i, t in enumerate(s2):
+        idx = [pos[(i, m2)] for m2 in range(t, -t - 1, -2)]
+        S[np.ix_([0, 1, 2], idx, idx)] = spin_matrices(t / 2)
+    mats = {'SO': HSO, 'S': S}
+    if L_mo is not None:
+        L = np.zeros((3, n, n), complex)
+        for (I, J), D in sf.items():
+            for m2 in range(s2[I], -s2[I] - 1, -2):
+                for k in range(3):
+                    L[k, pos[(I, m2)], pos[(J, m2)]] = np.einsum('pq,pq', L_mo[k], D)
+                    if (J, I) not in sf:
+                        L[k, pos[(J, m2)], pos[(I, m2)]] = np.conj(L[k, pos[(I, m2)], pos[(J, m2)]])
+        mats['L'] = L
+    H = np.diag([energies[i] for i, _ in basis]).astype(complex) + HSO
+    err = abs(H - H.conj().T).max()
+    assert err < 1e-8, f"H_SO not Hermitian ({err:.1e}): check the reduced densities"
+    e, c = np.linalg.eigh(H)
+    return dict(e=e, c=c, H=H, mats={**mats, 'SO': HSO[None]}, basis=basis)
+
+
+def reduced_from_states(states, norb):
+    """Reduced and spin-free transition densities of CASCI `states` (spin_states) between their M = S components:
+    what a TPSCI code has to supply to si_soc_reduced. Used for testing."""
+    top = [(st.s2x, *st.vecs[st.s2x]) for st in states]
+    des = [_des_all(v, norb, ne) for _, v, ne in top]
+    red, sf = {}, {}
+    z = np.zeros((norb, norb))
+    for I in range(len(states)):
+        for J in range(I, len(states)):
+            (sI, _, neI), (sJ, _, neJ) = top[I], top[J]
+            if abs(sI - sJ) > 2:
+                continue
+            t = _trans(*des[I], *des[J], neI, neJ)
+            blocks = {'aa': t.get('aa', z), 'bb': t.get('bb', z), 'ab': t.get('ab', z), 'ba': t.get('ba', z)}
+            red[(I, J)] = reduced_density(blocks, sI, sJ)
+            if sI == sJ:
+                sf[(I, J)] = blocks['aa'] + blocks['bb']
+    return red, sf
+
+
+# ----------------------------------------------------------------------------------------------- spin-spin (SSC)
+# First-order direct spin-spin ZFS of a multiplet (McWeeny-Mizuno), from the M = S component |Psi> of the state:
+#   H_SS = alpha^2 sum_{i<j} s_i.T(ij).s_j  (g = 2),   T_ab(r) = (r^2 delta_ab - 3 r_a r_b) / r^5
+#   D_ab = alpha^2 / (S(2S-1)) <Psi| sum_{i<j} T_ab(ij) (3 s_iz s_jz - s_i.s_j) |Psi>
+#        = alpha^2 / (S(2S-1)) * 1/2 sum_pqrs (pq|T_ab|rs) P_pqrs
+#   P = 1/2 (G^aaaa + G^bbbb - G^aabb - G^bbaa) - 1/2 (G^abba + G^baab),  G^{s s' t t'}_pqrs = <a+_ps a+_rt a_st' a_qs'>
+# Closed-shell core orbitals do not contribute. For one determinant this is the UHF formula of pyscf-properties
+# (zfs.uhf.direct_spin_spin), which the tests compare against.
+
+
+def ssc_integrals(mol, C, mode="full"):
+    """(pq|T_ab|rs) over the orbitals C (nao, n): (3, 3, n, n, n, n).  T_ab from d/dr1_a d/dr2_b (1/r12).
+
+    mode "full": all AO integrals (ao2mo, int2e_ip1ip2);  "onecentre": only integrals with all four AOs on one atom
+    (the single-ion spin-spin part; add inter-site dipolar coupling in the spin model).
+    """
+    n = C.shape[1]
+    if mode == "full":
+        from pyscf import ao2mo
+        g = ao2mo.general(mol, (C, C, C, C), intor='int2e_ip1ip2', comp=9, aosym='s1', compact=False)
+        g = np.asarray(g).reshape(3, 3, n, n, n, n)
+    elif mode == "onecentre":
+        g = np.zeros((3, 3, n, n, n, n))
+        for sh0, sh1, p0, p1 in mol.aoslice_by_atom():
+            if p1 == p0:
+                continue
+            m = p1 - p0
+            a = mol.intor('int2e_ip1ip2', 9, shls_slice=(sh0, sh1) * 4).reshape(3, 3, m, m, m, m)
+            Ca = C[p0:p1]
+            g += lib.einsum('xyijkl,ip,jq,kr,ls->xypqrs', a, Ca, Ca, Ca, Ca)
+    else:
+        raise ValueError(mode)
+    g = g + g.transpose(0, 1, 3, 2, 4, 5)
+    g = g + g.transpose(0, 1, 2, 3, 5, 4)
+    return g
+
+
+def spin_2rdm(ci, norb, nelec):
+    """P_pqrs of the McWeeny-Mizuno formula from a CI vector (pyscf convention dm2[p,q,r,s] = <p+ r+ s q>)."""
+    from pyscf.fci import direct_spin1
+    (_, _), (aa, ab, bb) = direct_spin1.make_rdm12s(ci, norb, nelec)
+    ba = ab.transpose(2, 3, 0, 1)
+    abba = -ab.transpose(0, 3, 2, 1)        # <a+_pa a+_rb a_sa a_qb> = -dm2ab[p,s,r,q]
+    baab = -ab.transpose(2, 1, 0, 3)        # <a+_pb a+_ra a_sb a_qa> = -dm2ab[r,q,p,s]
+    return 0.5 * (aa + bb - ab - ba) - 0.5 * (abba + baab)
+
+
+def dtensor_ssc(g_T, P, S):
+    """First-order spin-spin D tensor (Hartree, traceless) from ssc_integrals and the spin 2-RDM P of the M = S state."""
+    if S < 1:
+        return np.zeros((3, 3))
+    d = ALPHA2 / (S * (2 * S - 1)) * 0.5 * np.einsum('xypqrs,pqrs->xy', g_T, P)
+    d = 0.5 * (d + d.T)
+    return d - np.trace(d) / 3 * np.eye(3)
+
+
+def daxial(D):
+    """(D, E) of a traceless symmetric tensor, |Dzz| largest."""
+    d = np.linalg.eigvalsh(D)
+    d = d[np.argsort(abs(d))]
+    return 1.5 * d[2], abs(0.5 * (d[0] - d[1]))
