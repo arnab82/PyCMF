@@ -3,7 +3,7 @@
 # TPSCI-PDFT, PT1-cMF, PT1-cMF-PDFT, as cr2_M.sbatch does on Big Red. Stopped runs continue from the checkpoints.
 #
 #   ./run_local.sh 75                     # memory from the machine (75% of RAM), all cores
-#   MEM_GB=24 THREADS=8 ./run_local.sh 75
+#   MEM_GB=24 THREADS=8 TPSCI_MAX_MEM_CI=10 ./run_local.sh 75
 #
 # Runs in the foreground; to keep it going after the terminal closes:
 #   nohup ./run_local.sh 75 > run_M75.log 2>&1 &
@@ -25,7 +25,7 @@ mem_gb=${MEM_GB:-$(( ram_gb * 3 / 4 ))}
 export TPSCHEM=$WORKDIR/TPSChem.jl
 export THREADS=${THREADS:-$ncpu}
 export HEAP=$(( mem_gb * 85 / 100 ))G
-export TPSCI_MAX_MEM_CI=$(( mem_gb / 4 ))
+export TPSCI_MAX_MEM_CI=${TPSCI_MAX_MEM_CI:-$(( mem_gb / 4 ))}   # GB for the dense CI Hamiltonian
 export PDFT_MEM=$(( mem_gb * 1024 / 2 ))
 export OMP_NUM_THREADS=$THREADS OPENBLAS_NUM_THREADS=$THREADS VECLIB_MAXIMUM_THREADS=$THREADS
 export JULIA_PKG_OFFLINE=true
