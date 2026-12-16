@@ -78,8 +78,9 @@ Compute: phases 1-3 fit in the cloud container (15 GB); dimer TPSCI with many ro
 5. Discussion: what the cluster basis captures (local excitations, ligand-to-metal charge transfer through the O
    clusters), cost vs CASSCF-based approaches.
 
-## Open decisions for Arnab
+## Decisions (Arnab)
 
-- The target journal and the scope: properties only, or also the J method comparison (results_svp) in the same paper.
-- Which experimental data to compare with (to be found in phase 0).
-- Basis for the final numbers (SVP throughout, or TZVP at the end).
+- Scope: properties only. The J method comparison (`results_svp/`) is cited as the starting point, not a section.
+- Target: J. Chem. Theory Comput. (methods with validation: phases 3-4 carry weight).
+- Final numbers in def2-TZVP: new ROHF, ooCMF and integrals with `make_integrals.py --basis def2-tzvp` (Big Red);
+  def2-SVP for development and convergence studies.
