@@ -96,15 +96,38 @@ def spin_states(h1, h2, norb, nelec_total, twos, nroots, ecore=0.0, label="", **
     """Spin-free CASCI states of spin S = twos/2, all M_S components (normalized, Condon-Shortley phases)."""
     na = (nelec_total + twos) // 2
     nb = nelec_total - na
-    solver = fci.direct_spin1.FCI()
-    solver = fci.addons.fix_spin_(solver, ss=0.5 * twos * (0.5 * twos + 1), shift=kw.pop("shift", 0.5))
-    solver.conv_tol = kw.pop("conv_tol", 1e-11)
-    solver.max_cycle = 300
-    for k, v in kw.items():
-        setattr(solver, k, v)
-    es, cis = solver.kernel(h1, h2, norb, (na, nb), nroots=nroots, ecore=ecore)
-    if nroots == 1:
-        es, cis = [es], [cis]
+    from pyscf.fci import cistring
+    ss = 0.5 * twos * (0.5 * twos + 1)
+    dim = cistring.num_strings(norb, na) * cistring.num_strings(norb, nb)
+    dense = kw.pop("dense", None)
+    if dense is None:
+        # Davidson from determinant guesses can miss whole symmetry blocks (e.g. degenerate pi states of a linear
+        # molecule): small spaces are diagonalized exactly
+        dense = dim <= 4000
+    if dense:
+        kw.pop("shift", None); kw.pop("conv_tol", None)
+        addr, H = fci.direct_spin1.pspace(h1, h2, norb, (na, nb), np=dim)
+        w, v = np.linalg.eigh(H)
+        es, cis = [], []
+        for k in range(len(w)):
+            c = np.zeros(dim)
+            c[addr] = v[:, k]
+            c = c.reshape(cistring.num_strings(norb, na), cistring.num_strings(norb, nb))
+            if abs(fci.spin_op.spin_square0(c, norb, (na, nb))[0] - ss) < 1e-6:
+                es.append(w[k] + ecore)
+                cis.append(c)
+            if len(es) == nroots:
+                break
+    else:
+        solver = fci.direct_spin1.FCI()
+        solver = fci.addons.fix_spin_(solver, ss=ss, shift=kw.pop("shift", 0.5))
+        solver.conv_tol = kw.pop("conv_tol", 1e-11)
+        solver.max_cycle = 300
+        for k, v in kw.items():
+            setattr(solver, k, v)
+        es, cis = solver.kernel(h1, h2, norb, (na, nb), nroots=nroots, ecore=ecore)
+        if nroots == 1:
+            es, cis = [es], [cis]
     out = []
     for r, (e, c) in enumerate(zip(es, cis)):
         vecs = {twos: (c / np.linalg.norm(c), (na, nb))}

@@ -117,3 +117,4 @@ examples/cr2_32e38o/bigred/*.out
 examples/cr2_32e38o/tzvp
 examples/cr2_32e38o/*/M[0-9]*/
 examples/cr2_32e38o/*/PT1_M[0-9]*/
+examples/properties/tpsci_soc/fci_limit/
