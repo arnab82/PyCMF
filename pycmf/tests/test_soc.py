@@ -41,3 +41,47 @@ def test_boron_g_factor():
     _, Ct, idx, _ = soc.effective_hamiltonian(r, 0, 2, select="lowest")
     g = soc.gtensor_principal(soc.fit_gtensor(r, Ct, idx, 0.5))
     assert np.allclose(g, 0.6659, atol=2e-3)  # 2P1/2: g_J = 2/3 (with g_e)
+
+
+def _densities_from_states(states, norb):
+    """Dsf, Tz, X of soc.reduced_spin_densities from the M0 and M0 + 1 components of CASCI states."""
+    m2_0 = min(m2 for m2 in states[0].vecs if m2 >= 0)
+    n = len(states)
+    Dsf = np.zeros((n, n, norb, norb)); Tz = np.zeros_like(Dsf); X = np.zeros_like(Dsf)
+    low = [soc._des_all(st.vecs[m2_0][0], norb, st.vecs[m2_0][1]) + (st.vecs[m2_0][1],) for st in states]
+    for I, st in enumerate(states):
+        for J in range(n):
+            t = soc._trans(low[I][0], low[I][1], low[J][0], low[J][1], low[I][2], low[J][2])
+            Dsf[I, J] = t['aa'] + t['bb']
+            Tz[I, J] = t['aa'] - t['bb']
+            if m2_0 + 2 in st.vecs:
+                vec, ne = st.vecs[m2_0 + 2]
+                da, db = soc._des_all(vec, norb, ne)
+                X[I, J] = soc._trans(da, db, low[J][0], low[J][1], ne, low[J][2])['ab']
+    return Dsf, Tz, X
+
+
+@pytest.mark.parametrize("sym,spin,nel,roots", [("C", 2, 2, [(2, 3), (0, 6)]), ("N", 3, 3, [(3, 1), (1, 8)])])
+def test_wigner_eckart_assembly(sym, spin, nel, roots):
+    """SI-SOC from one M_S component per state (Wigner-Eckart) == SI-SOC over explicit components."""
+    mol = gto.M(atom=f"{sym} 0 0 0", basis="cc-pvdz", spin=spin, verbose=0)
+    mf = scf.ROHF(mol).run()
+    ci = mcscf.CASCI(mf, 3, nel)
+    h1, ec = ci.get_h1eff()
+    h2 = ci.get_h2eff()
+    states = []
+    for tw, nr in roots:
+        states += soc.spin_states(h1, h2, 3, nel, tw, nr, ecore=ec)
+    act = mf.mo_coeff[:, ci.ncore:ci.ncore + 3]
+    hso = soc.to_mo(soc.somf_ao(mol, mf.make_rdm1().sum(0), mode="full"), act)
+    L = soc.to_mo(soc.angmom_ao(mol), act)
+    ref = soc.si_soc(states, hso, 3, extra_ops={"L": ("space", L)})
+    Dsf, Tz, X = _densities_from_states(states, 3)
+    spins = [st.s2x / 2 for st in states]
+    R, dev = soc.reduced_spin_densities(spins, Tz, X)
+    assert dev < 1e-8
+    res = soc.si_soc_from_densities(spins, [st.e for st in states], Dsf, R, hso, 3, extra_ops={"L": ("space", L)})
+    assert res['basis'] == ref['basis']
+    assert np.allclose(res['e'], ref['e'], atol=1e-10)
+    for k in ('SO', 'L', 'S'):
+        assert np.allclose(res['mats'][k], ref['mats'][k], atol=1e-9), k
