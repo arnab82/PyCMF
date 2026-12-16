@@ -103,3 +103,30 @@ formulas checked against pyscf FCI.
   effect of the O cluster states, not of the cMF orbitals.
 - The states have M_S = 0, so their spin densities vanish; spin densities of the M_S = S components need the
   spin (triplet) density, available once the M_S = 1 components of phase 4 exist.
+
+## Phases 3-5: spin-orbit pipeline (SI-SOC from TPSCI densities)
+
+Approved by Arnab (via the parent session): reuse `pycmf/soc.py`; TPSCI or TPSCI+PT2 energies on the SI diagonal,
+never PDFT; ask before any Big Red run.
+
+| piece | where | check |
+|---|---|---|
+| Wigner-Eckart assembly: all M_S components from one M_S per state (`reduced_spin_densities`, `si_soc_from_densities`) | `pycmf/soc.py` | equals explicit-component SI-SOC to 1e-10 for C (S = 0, 1) and N (S = 1/2, 3/2), `test_wigner_eckart_assembly` |
+| M_S = 1 components S+ psi in the cluster basis (cluster "Ab" operators), transition 1RDMs aa, bb, ab (TPSChem `compute_1rdm`, `compute_1rdm_sf`) | `../../properties/tpsci_soc/tpsci_soc_densities.jl` | FCI-limit test below; on Cr2 M = 10: \|S+ psi\|^2 = S(S+1) to 1e-6 (cluster bases spin complete) |
+| FCI-limit test: O2 (2.0 A) two clusters (O 2p each), complete cluster bases, full space | `../../properties/tpsci_soc/fci_limit_test.py` | 30 SO levels equal CASCI SI-SOC to 8e-8 cm-1; D, E, g of the quintet and triplet identical |
+| spin-spin D (first order, McWeeny-Mizuno), local-AO option | `soc.ssc_integrals`, `soc.ssc_dtensor` | point-dipole limit of triplet H2 (4 A) and Li2 (10 A, 1s pairs active) to 0.2%, `test_ssc_point_dipole_limit` |
+| SOMF (AMFI) and L in the 38 cMF orbitals | `somf_cmf.py` | free Cr3+ def2-SVP zeta(3d) = 238 cm-1 (exp ~275); in the complex 201 cm-1 (covalency) |
+| dimer SI-SOC, D and g per multiplet | `tpsci_si_soc.py` | M = 10, ground manifold only (4 roots): D ~ 1e-5 cm-1, g = g_e (expected: D needs the excited states, phase 2); anti-Hermitian part of H from the approximate spin purity of TPSCI: 9e-5 cm-1 |
+
+Fixes on the way: `soc.spin_states` now diagonalizes CI spaces <= 4000 determinants densely (Davidson from
+determinant guesses missed the degenerate pi quintets of the O2 model: a risk for any symmetric molecule);
+`soc_casscf.py --df` (665 AOs need density fitting).
+
+**The cMF orbitals of the J study contain Cr 3p.** In each Cr cluster ("Cr 3d4d", 10 orbitals, 7 electrons) the
+ooCMF rotated two of the three Cr 3p orbitals into the cluster: Lowdin populations of Cr_A's orbitals are 3p 0.94,
+0.94 (occupation 1.992), 3d 0.89/0.88/0.88 (the t2g, occupation 1.000), 3d 0.89/0.81 (eg, 0.008/0.003), and three
+orbitals with < 0.15 on Cr (occupations ~0.001). So the clusters are 3p(2 of 3) + 3d + 3 weakly occupied
+ligand orbitals, not 3d + 4d. Consequences: (i) semicore 3p->3d correlation is in the J of the J study;
+(ii) only two of the three 3p are active, which breaks the local C3 symmetry; (iii) h_SO is large on them
+(zeta(3p) ~ 1180 cm-1), so their effect on D must be checked (`tpsci_si_soc.py --drop-3p`). Re-running the
+ooCMF with the 3p kept doubly occupied (or all three in) is an option for the property orbitals; to discuss.
