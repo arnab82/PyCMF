@@ -12,7 +12,7 @@
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 M=${1:?usage: run_local.sh <M>}
-if [ -d /N/slate ]; then WORKDIR=${WORKDIR:-/N/slate/$USER/cr2_svp}; else WORKDIR=${WORKDIR:-$HOME/cr2_svp}; fi
+if [ -d /N/scratch ]; then WORKDIR=${WORKDIR:-/N/scratch/$USER/cr2_svp}; else WORKDIR=${WORKDIR:-$HOME/cr2_svp}; fi
 [ -e "$here/../svp/cmf_32e38o.npz" ] || { echo "run setup.sh first" >&2; exit 1; }
 source "$WORKDIR/venv/bin/activate"
 

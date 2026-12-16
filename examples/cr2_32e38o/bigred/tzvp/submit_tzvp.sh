@@ -13,7 +13,7 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 step=${1:?usage: submit_tzvp.sh 1|2|all|3 ["M values"]}
 Ms=${2:-"25 50"}
-WORKDIR=${WORKDIR:-/N/slate/$USER/cr2_svp}
+WORKDIR=${WORKDIR:-/N/scratch/$USER/cr2_svp}
 top=$(cd "$here/../.." && pwd)            # examples/cr2_32e38o
 
 #                 mem   cores  time

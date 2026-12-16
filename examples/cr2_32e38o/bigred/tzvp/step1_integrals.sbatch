@@ -10,7 +10,7 @@
 #SBATCH -n 1
 #SBATCH -o %x_%j.out
 set -uo pipefail
-WORKDIR=${WORKDIR:-/N/slate/$USER/cr2_svp}
+WORKDIR=${WORKDIR:-/N/scratch/$USER/cr2_svp}
 cd "$SLURM_SUBMIT_DIR/../.."              # examples/cr2_32e38o, where tzvp -> $WORKDIR/tzvp is
 module load "${PYTHON_MODULE:-python}" 2>/dev/null
 source "$WORKDIR/venv/bin/activate"

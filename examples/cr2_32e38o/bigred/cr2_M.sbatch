@@ -9,7 +9,7 @@
 #SBATCH -o %x_%j.out
 set -uo pipefail
 : "${M:?submit with --export=ALL,M=<M>}"
-WORKDIR=${WORKDIR:-/N/slate/$USER/cr2_svp}
+WORKDIR=${WORKDIR:-/N/scratch/$USER/cr2_svp}
 cd "$SLURM_SUBMIT_DIR/.."                 # examples/cr2_32e38o, where queue_svp.sh and svp -> $WORKDIR/svp are
 module load "${JULIA_MODULE:-julia}" "${PYTHON_MODULE:-python}"
 source "$WORKDIR/venv/bin/activate"
