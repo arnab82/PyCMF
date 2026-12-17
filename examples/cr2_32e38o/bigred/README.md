@@ -57,3 +57,21 @@ The functional-by-functional table over all M, together with M = 10, 25, 50 if t
 ```bash
 cd .. && python3 pdft_by_functional.py svp --Ms 10 25 50 75 100 125 150
 ```
+
+## Threshold scan with thresh_foi = thresh / 100 (`submit_scan.sh`)
+
+For each M = 10, 25, 50, 75, 100, two separate jobs:
+
+| job | what it runs | output |
+|---|---|---|
+| `cr2_scan_M<M>` | `../queue_scan.sh`: TPSCI 1e-3 -> 8e-4 -> 6e-4 -> 4e-4, 4 roots, thresh_foi = thresh / 100 (`TPSCI_FOIS_RATIO`), TPSCI+PT2 after every threshold, TPSCI-PDFT (12 functionals) on the RDMs of every threshold | `$WORKDIR/svp/scan_f100/M<M>/`: `summary.txt`, `rdms_t00..t03.npz`, `rdms_tNN_pdft.json` |
+| `cr2_pt1_M<M>` | `../queue_pt1.sh`: PT1-cMF (thresh_foi 1e-5) and PT1-cMF-PDFT in its own cluster states | `$WORKDIR/svp/scan_f100/PT1_M<M>/` |
+
+```bash
+git pull                                   # in PyCMF, to get these scripts
+cd examples/cr2_32e38o/bigred
+ACCOUNT=r01859 ./submit_scan.sh            # all ten jobs; or ./submit_scan.sh 10 25 to start small
+```
+
+The runs are kept apart from the earlier `svp/M<M>` runs, which used thresh_foi = thresh / 10 and stopped at 6e-4.
+Resources per job are at the top of `submit_scan.sh`, as guesses.

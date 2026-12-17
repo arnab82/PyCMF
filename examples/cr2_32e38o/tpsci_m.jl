@@ -9,7 +9,8 @@
 #   TPSCI_DELTA      charge range of the cluster bases (3, as the Faraday run)
 #   TPSCI_NROOTS     roots (4: the S = 0..3 ladder of two S = 3/2)
 #   TPSCI_THRESHS    thresh_cipsi schedule, comma separated (1e-3,8e-4,6e-4,4e-4,2e-4); thresh_spin = thresh_cipsi,
-#                    thresh_foi = thresh_cipsi / 10, as the Faraday run
+#                    thresh_foi = thresh_cipsi / TPSCI_FOIS_RATIO
+#   TPSCI_FOIS_RATIO thresh_cipsi / thresh_foi (10, as the Faraday run)
 #   TPSCI_PT2        1: PT2 correction after each threshold (compute_pt2_energy), 0: skip (1); a rerun with 1 in
 #                    the directory of a run with 0 adds PT2 to the saved states (and rewrites their RDM files)
 #   TPSCI_RDMS       all | last | none: thresholds whose RDMs are computed (all)
@@ -49,6 +50,7 @@ do_pt2_all = get(ENV, "TPSCI_PT2", "1") == "1"
 pt2_last = get(ENV, "TPSCI_PT2_LAST", "0") == "1"
 rdm_mode = get(ENV, "TPSCI_RDMS", "all")
 max_mem_ci = parse(Float64, get(ENV, "TPSCI_MAX_MEM_CI", "20"))
+fois_ratio = parse(Float64, get(ENV, "TPSCI_FOIS_RATIO", "10"))
 const CM = 219474.6313705
 
 d = npzread(infile)
@@ -59,8 +61,8 @@ init_fspace = FockConfig([Tuple(d["fspace"][i, :]) for i in 1:nclus])
 d1 = RDM1(d["rdm1a"], d["rdm1b"])
 n = n_orb(ints)
 nel = sum(sum(f) for f in init_fspace.config)
-@printf(" %d clusters %s, (%de, %do), reference %s\n M = %d, delta = %d, roots = %d, thresholds %s, max_mem_ci %.0f GB\n",
-        nclus, [length(c) for c in clusters], nel, n, init_fspace, M, delta, nroots, threshs, max_mem_ci)
+@printf(" %d clusters %s, (%de, %do), reference %s\n M = %d, delta = %d, roots = %d, thresholds %s, thresh_foi = thresh / %g, max_mem_ci %.0f GB\n",
+        nclus, [length(c) for c in clusters], nel, n, init_fspace, M, delta, nroots, threshs, fois_ratio, max_mem_ci)
 flush(stdout)
 
 # cluster bases: reused from an earlier (interrupted) run in the same directory with the same M and delta, so that a
@@ -99,7 +101,7 @@ TPSChem.eye!(ci_vector)
 eci, v0a = TPSChem.tps_ci_direct(ci_vector, cluster_ops, clustered_ham)
 S2op = TPSChem.extract_S2(clusters)
 summary = open(joinpath(outdir, "summary.txt"), "a")
-@printf(summary, "# M = %d, delta = %d; energies without h0 = %.10f; J (cm-1) for H = -2J SA.SB\n", M, delta, ints.h0)
+@printf(summary, "# M = %d, delta = %d, thresh_foi = thresh / %g; energies without h0 = %.10f; J (cm-1) for H = -2J SA.SB\n", M, delta, fois_ratio, ints.h0)
 
 for (k, thr) in enumerate(threshs)
     global v0a                       # a script's top-level loop would otherwise make v0a a new (undefined) local
@@ -120,7 +122,7 @@ for (k, thr) in enumerate(threshs)
             @printf(" threshold %.1e: variational state from %s\n", thr, varfile)
         else
             e0a, v0a = TPSChem.tpsci_ci(v0a, cluster_ops, clustered_ham, thresh_cipsi=thr, thresh_spin=thr,
-                                        thresh_foi=thr / 10, ci_max_iter=150, ci_lindep_thresh=1e-12, conv_thresh=1e-6,
+                                        thresh_foi=thr / fois_ratio, ci_max_iter=150, ci_lindep_thresh=1e-12, conv_thresh=1e-6,
                                         max_iter=20, nbody=4, max_mem_ci=max_mem_ci)
             jldsave(varfile; v0a, e0a, thresh=thr, M, delta)
         end
