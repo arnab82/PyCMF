@@ -17,7 +17,7 @@ memory limit is resubmitted as it is and continues from the checkpoints.
 ## Steps
 
 ```bash
-git clone -b claude/determined-gates-duqsxs https://github.com/arnab82/PyCMF.git
+git clone -b determined-gates-duqsxs https://github.com/arnab82/PyCMF.git
 cd PyCMF/examples/cr2_32e38o/bigred
 ./setup.sh                          # once, on a login node: TPSChem.jl, Julia packages, Python venv, inputs
 ACCOUNT=<allocation> ./submit.sh    # M = 75 100 125 150; or ./submit.sh 75 to start with one
@@ -60,11 +60,11 @@ cd .. && python3 pdft_by_functional.py svp --Ms 10 25 50 75 100 125 150
 
 ## Excited states and SI-SOC on the 32 GB Mac (`run_excited_local.sh`)
 
-The properties study (branch `claude/cr2-properties`, `../properties/README.md`) needs M = 25 TPSCI with the
+The properties study (branch `cr2-properties`, `../properties/README.md`) needs M = 25 TPSCI with the
 high-spin cluster states, which does not fit in the 15 GB cloud container. On the Mac:
 
 ```bash
-git clone -b claude/cr2-properties https://github.com/arnab82/PyCMF.git     # or: git fetch; git checkout claude/cr2-properties
+git clone -b cr2-properties https://github.com/arnab82/PyCMF.git     # or: git fetch; git checkout cr2-properties
 cd PyCMF/examples/cr2_32e38o/bigred
 PYTHON=python3.12 ./setup.sh                                               # once (skip if done: it reuses $HOME/cr2_svp)
 caffeinate -i ./run_excited_local.sh > run_excited.log 2>&1 &
@@ -82,7 +82,7 @@ tpsci_soc_densities.jl, tpsci_si_soc.py (with and without the Cr 3p orbitals in 
 The same chain under Slurm (`excited.sbatch` runs `run_excited_local.sh` with the job's memory and cores):
 
 ```bash
-git fetch && git checkout claude/cr2-properties && git pull
+git fetch && git checkout cr2-properties && git pull
 ./setup.sh                                   # once, if not done for this WORKDIR
 ACCOUNT=<allocation> ./submit_excited.sh r24 # M = 25, all spins full, 24 roots: 64 GB, 16 cores, 1 day
 ACCOUNT=<allocation> ./submit_excited.sh r60 # 60 roots (up to the 4T2 x 4A2 pair states): 200 GB, 64 cores, 2 days
