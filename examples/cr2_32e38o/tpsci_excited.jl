@@ -32,7 +32,7 @@ using OrderedCollections
 """
 Cluster basis built M_s sector by M_s sector and spin complete: for each electron count n (reference +- delta), go
 from the highest M_s sector down; in each, solve for the lowest states, keep the new highest-weight ones (S = M_s:
-up to `nkeep` if S <= the cluster's reference spin, else `nkeep_hi`), and lower them with S- into every M_s sector
+up to `nkeep` if S <= the reference spin + 1/2 (high-spin charge-transfer states, e.g. Cr(II) S = 2, carry the kinetic exchange), else `nkeep_hi`), and lower them with S- into every M_s sector
 down to -S. Every sector then holds its own lowest states of each kept spin and all their spin partners, so S+-
 map the basis into itself (TPSCI spin completeness, S+ psi for SI-SOC).
 """
@@ -50,7 +50,7 @@ function spin_complete_basis(ints, ci, rdm1, ref, delta, nkeep, nkeep_hi)
             m = (na - nb) / 2
             ans = TPSChem.FCIAnsatz(no, na, nb)
             have = haskey(vecs, (na, nb)) ? size(vecs[(na, nb)], 2) : 0
-            keep = m <= sref + 1e-9 ? nkeep : nkeep_hi
+            keep = m <= sref + 0.5 + 1e-9 ? nkeep : nkeep_hi   # charge transfer changes the spin by 1/2
             nr = min(ans.dim, have + keep + 5)
             if ans.dim < 500 || nr == ans.dim
                 F = eigen(Symmetric(TPSChem.build_H_matrix(ints_i, ans)))
@@ -112,14 +112,14 @@ flush(stdout)
 
 bases_file = joinpath(outdir, "cluster_bases.jld2")
 saved = isfile(bases_file) ? load(bases_file) : nothing
-if saved !== nothing && saved["M"] == M && saved["delta"] == delta && get(saved, "kind", "") == "spin_sector" && get(saved, "M_hi", -1) == M_hi
+if saved !== nothing && saved["M"] == M && saved["delta"] == delta && get(saved, "kind", "") == "spin_sector2" && get(saved, "M_hi", -1) == M_hi
     cluster_bases = saved["cluster_bases"]
     @printf(" cluster bases from %s\n", bases_file)
 else
     rdm1 = RDM1(rdm1a, rdm1b)
     @time cluster_bases = [spin_complete_basis(ints, ci, rdm1, (Int(d["fspace"][ci.idx, 1]), Int(d["fspace"][ci.idx, 2])),
                                                delta, M, M_hi) for ci in clusters]
-    jldsave(bases_file; cluster_bases, clusters, init_fspace, ints, M, delta, kind="spin_sector", M_hi)
+    jldsave(bases_file; cluster_bases, clusters, init_fspace, ints, M, delta, kind="spin_sector2", M_hi)
 end
 for c in 1:2
     @printf(" Cr cluster %d: %d sectors; states in (5,2), (4,3), (3,4), (2,5): %s\n", c, length(cluster_bases[c].basis),

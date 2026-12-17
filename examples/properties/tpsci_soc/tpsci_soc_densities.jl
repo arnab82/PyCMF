@@ -98,15 +98,18 @@ else
     e = saved["e0a"]
     b = load(joinpath(dirname(src), "cluster_bases.jld2"))
     cluster_bases = b["cluster_bases"]
-    cluster_ops = TPSChem.compute_cluster_ops(cluster_bases, ints)
+    t = @elapsed cluster_ops = TPSChem.compute_cluster_ops(cluster_bases, ints)
     TPSChem.add_cmf_operators!(cluster_ops, cluster_bases, ints, d1.a, d1.b)
+    @printf(" %d roots, %d configurations; cluster operators %.1f s\n", length(e), length(psi), t); flush(stdout)
 end
 R = length(e)
 S2op = TPSChem.extract_S2(clusters)
-s2raw = TPSChem.compute_expectation_value_parallel(psi, cluster_ops, S2op)
+t = @elapsed s2raw = (src != "full" && haskey(saved, "s2")) ? saved["s2"] :
+                      TPSChem.compute_expectation_value_parallel(psi, cluster_ops, S2op)
+@printf(" <S^2> (%.1f s)\n", t); flush(stdout)
 s2 = real.(ndims(s2raw) == 2 ? diag(s2raw) : vec(s2raw))
 S = [(-1 + sqrt(1 + 4 * max(x, 0))) / 2 for x in s2]
-@printf(" roots: E %s\n <S^2> %s\n", round.(collect(e) .+ ints.h0, digits=8), round.(s2, digits=5))
+@printf(" roots: E %s\n <S^2> %s\n", round.(collect(e) .+ ints.h0, digits=8), round.(s2, digits=5)); flush(stdout)
 
 t = @elapsed psi1 = splus(psi, cluster_ops)
 # normalize the M_S = 1 components; S = 0 roots: zero
@@ -115,11 +118,11 @@ norm2 = [sum(abs2, c1[:, r]) for r in 1:R]
 scale = [S[r] > 0.5 ? 1 / sqrt(S[r] * (S[r] + 1)) : 0.0 for r in 1:R]
 TPSChem.set_vector!(psi1, c1 .* scale')
 nrm = [S[r] > 0.5 ? norm2[r] / (S[r] * (S[r] + 1)) : 0.0 for r in 1:R]
-@printf(" S+ psi: %d configurations (%.1f s); |S+ psi|^2 / S(S+1) = %s\n", length(psi1), t, round.(nrm, digits=8))
+@printf(" S+ psi: %d configurations (%.1f s); |S+ psi|^2 / S(S+1) = %s\n", length(psi1), t, round.(nrm, digits=8)); flush(stdout)
 
-t = @elapsed (gaa, gbb) = TPSChem.compute_1rdm(psi, psi, cluster_ops)
-@printf(" transition 1RDMs M_S = 0 (%.1f s)\n", t)
-t = @elapsed (gab, _) = TPSChem.compute_1rdm_sf(psi1, psi, cluster_ops)
+t = @elapsed (gaa, gbb) = TPSChem.compute_1rdm_threaded(psi, psi, cluster_ops)
+@printf(" transition 1RDMs M_S = 0 (%.1f s)\n", t); flush(stdout)
+t = @elapsed (gab, _) = TPSChem.compute_1rdm_sf_threaded(psi1, psi, cluster_ops)
 @printf(" spin-flip transition 1RDMs M_S = 1 <- 0 (%.1f s)\n", t)
 perm(g) = permutedims(g, (3, 4, 1, 2))
 npzwrite(outfile, Dict("e" => collect(e) .+ ints.h0, "s2" => s2, "dsf" => perm(gaa .+ gbb), "tz" => perm(gaa .- gbb),
