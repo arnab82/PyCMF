@@ -16,6 +16,8 @@
 #   tz  (R, R, n, n)                  <I| aa - bb |J>
 #   x   (R, R, n, n)                  <I, M_S=1| a+_pa a_qb |J, M_S=0>
 #   splus_norm2 (R,)                  |S+ psi_I|^2 / S(S+1): 1 when the cluster bases hold the spin partners
+#   s2mat (R, R)                      <I|S^2|J> = <S+ I|S+ J>; x_scale (R,): the 1/sqrt(S(S+1)) applied to x
+#                                     (tpsci_si_soc.py rotates near-degenerate spin-mixed roots into spin eigenstates)
 using TPSChem
 using TPSChem.QCBase
 using TPSChem.InCoreIntegrals
@@ -27,45 +29,7 @@ using LinearAlgebra
 using StaticArrays
 using OrderedCollections
 
-"""S+ psi with the cluster operators; roots with S = 0 give zero vectors."""
-function splus(psi::TPSChem.TPSCIstate{T,N,R}, cluster_ops) where {T,N,R}
-    out = TPSChem.TPSCIstate(psi.clusters; T=T, R=R)
-    sp = [Dict{Any,Matrix{T}}() for i in 1:N]
-    for (fock, configs) in psi.data
-        for ci in psi.clusters
-            i = ci.idx
-            na, nb = fock[i]
-            nb >= 1 && na < length(ci) || continue
-            fnew = (Int16(na + 1), Int16(nb - 1))
-            ftrans = (fnew, (Int16(na), Int16(nb)))
-            haskey(cluster_ops[i], "Ab") && haskey(cluster_ops[i]["Ab"], ftrans) || continue
-            if !haskey(sp[i], ftrans)
-                Ab = cluster_ops[i]["Ab"][ftrans]
-                ns, nt = size(Ab, ndims(Ab) - 1), size(Ab, ndims(Ab))
-                Ab4 = reshape(Ab, length(ci), length(ci), ns, nt)
-                sp[i][ftrans] = sum(Ab4[p, p, :, :] for p in 1:length(ci))
-            end
-            S = sp[i][ftrans]
-            fock_new = TPSChem.replace(fock, [i], [fnew])
-            haskey(out.data, fock_new) || (out.data[fock_new] = OrderedDict{TPSChem.ClusterConfig{N},MVector{R,T}}())
-            dst = out.data[fock_new]
-            for (config, coeff) in configs
-                t = config[i]
-                for s in 1:size(S, 1)
-                    v = S[s, t]
-                    abs(v) > 1e-14 || continue
-                    cnew = TPSChem.replace(config, [i], [s])
-                    if haskey(dst, cnew)
-                        dst[cnew] .+= v .* coeff
-                    else
-                        dst[cnew] = MVector{R,T}(v .* coeff)
-                    end
-                end
-            end
-        end
-    end
-    return out
-end
+include(joinpath(@__DIR__, "tpsci_soc_tools.jl"))
 
 intsfile, src = ARGS[1], ARGS[2]
 outfile = src == "full" ? ARGS[4] : ARGS[3]
@@ -115,6 +79,7 @@ t = @elapsed psi1 = splus(psi, cluster_ops)
 # normalize the M_S = 1 components; S = 0 roots: zero
 c1 = TPSChem.get_vector(psi1)
 norm2 = [sum(abs2, c1[:, r]) for r in 1:R]
+s2mat = c1' * c1          # <psi_k|S^2|psi_l> (M_S = 0): spin contamination between roots
 scale = [S[r] > 0.5 ? 1 / sqrt(S[r] * (S[r] + 1)) : 0.0 for r in 1:R]
 TPSChem.set_vector!(psi1, c1 .* scale')
 nrm = [S[r] > 0.5 ? norm2[r] / (S[r] * (S[r] + 1)) : 0.0 for r in 1:R]
@@ -126,5 +91,5 @@ t = @elapsed (gab, _) = TPSChem.compute_1rdm_sf_threaded(psi1, psi, cluster_ops)
 @printf(" spin-flip transition 1RDMs M_S = 1 <- 0 (%.1f s)\n", t)
 perm(g) = permutedims(g, (3, 4, 1, 2))
 npzwrite(outfile, Dict("e" => collect(e) .+ ints.h0, "s2" => s2, "dsf" => perm(gaa .+ gbb), "tz" => perm(gaa .- gbb),
-                       "x" => perm(gab), "splus_norm2" => nrm))
+                       "x" => perm(gab), "splus_norm2" => nrm, "s2mat" => s2mat, "x_scale" => scale))
 @printf(" wrote %s\n", outfile)

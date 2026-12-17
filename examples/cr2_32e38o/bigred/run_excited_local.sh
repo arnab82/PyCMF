@@ -52,10 +52,18 @@ if [ ! -f "$d/soc_dens_$last.npz" ]; then
     jl ../properties/tpsci_soc/tpsci_soc_densities.jl svp/cmf_32e38o.npz "$d/tpsci_$last.jld2" "$d/soc_dens_$last.npz" \
         >> "$d/soc_dens.log" 2>&1 || { echo "densities failed, see $d/soc_dens.log"; exit 1; }
 fi
+# S^2 between the roots (spin-mixed near-degenerate pair states are rotated into spin eigenstates by tpsci_si_soc.py);
+# densities written by the first version of tpsci_soc_densities.jl lack it
+s2opt=""
+if ! python3 -c "import numpy as np, sys; sys.exit(0 if 's2mat' in np.load('$d/soc_dens_$last.npz').files else 1)"; then
+    [ -f "$d/s2mat_$last.npz" ] || jl ../properties/tpsci_soc/tpsci_s2_matrix.jl svp/cmf_32e38o.npz "$d/tpsci_$last.jld2" \
+        "$d/s2mat_$last.npz" >> "$d/soc_dens.log" 2>&1 || { echo "S^2 matrix failed, see $d/soc_dens.log"; exit 1; }
+    s2opt="--s2mat $d/s2mat_$last.npz"
+fi
 p3=$(python3 -c "
 import numpy as np; d=np.load('svp/cmf_32e38o.npz'); ci=d['cluster_index']; o=np.diag(d['rdm1a']+d['rdm1b'])
 print(','.join(str(i) for i in np.where((ci<=2)&(o>1.9))[0]))")
-python3 properties/tpsci_si_soc.py "$d/soc_dens_$last.npz" svp/somf_cmf_amfi.npz --out "$d/si_soc_$last.json" | tee "$d/si_soc.txt"
-python3 properties/tpsci_si_soc.py "$d/soc_dens_$last.npz" svp/somf_cmf_amfi.npz --drop-3p --p3-orbitals "$p3" \
+python3 properties/tpsci_si_soc.py "$d/soc_dens_$last.npz" svp/somf_cmf_amfi.npz $s2opt --out "$d/si_soc_$last.json" | tee "$d/si_soc.txt"
+python3 properties/tpsci_si_soc.py "$d/soc_dens_$last.npz" svp/somf_cmf_amfi.npz $s2opt --drop-3p --p3-orbitals "$p3" \
     --out "$d/si_soc_no3p_$last.json" | tee "$d/si_soc_no3p.txt"
 echo "done $(date); send back: $d/summary.txt $d/tpsci.log $d/soc_dens.log $d/si_soc*.txt $d/si_soc*.json"

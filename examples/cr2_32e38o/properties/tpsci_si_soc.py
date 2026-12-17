@@ -25,6 +25,8 @@ p.add_argument("somf")
 p.add_argument("--pt2", default="")
 p.add_argument("--drop-3p", action="store_true")
 p.add_argument("--p3-orbitals", default="", help="comma-separated active orbital indices treated as Cr 3p")
+p.add_argument("--s2mat", default="", help="npz with s2mat (tpsci_s2_matrix.jl) when the densities file lacks it")
+p.add_argument("--no-purify", action="store_true", help="use the TPSCI roots as they are")
 p.add_argument("--out", default="")
 a = p.parse_args()
 
@@ -36,13 +38,51 @@ if a.drop_3p:
     idx = [int(x) for x in a.p3_orbitals.split(",")]
     hso[:, idx, :] = 0
     hso[:, :, idx] = 0
+def spin_of(s2):
+    return (-1 + np.sqrt(1 + 4 * np.maximum(s2, 0))) / 2
+
+
+def purify(t, s2mat, e):
+    """Rotate the roots into eigenstates of S^2 within their span (near-degenerate S = 1 / S = 2 pair states that
+    selected CI leaves mixed), then re-diagonalize the spin-free H within each spin. Returns spins, energies, dsf, tz,
+    x (rotated; x renormalized with the new S) and the S^2 residual (leakage out of the root space)."""
+    s2v = t["s2"]
+    xs = t["x_scale"] if "x_scale" in t.files else np.array(
+        [1 / np.sqrt(S * (S + 1)) if S > 0.5 else 0.0 for S in spin_of(s2v)])
+    xraw = np.where(xs[:, None, None, None] > 0, t["x"] / np.where(xs > 0, xs, 1)[:, None, None, None], 0.0)
+    w, U = np.linalg.eigh(0.5 * (s2mat + s2mat.T))
+    S = np.round(2 * spin_of(w)) / 2
+    leak = np.abs(w - S * (S + 1)).max()
+    H = U.T @ np.diag(e) @ U
+    W, enew = U.copy(), np.zeros(len(e))
+    for sv in np.unique(S):
+        idx = np.where(S == sv)[0]
+        ev, V = np.linalg.eigh(H[np.ix_(idx, idx)])
+        W[:, idx], enew[idx] = U[:, idx] @ V, ev
+    o = np.argsort(enew)
+    W, enew, S = W[:, o], enew[o], S[o]
+    rot = lambda A: np.einsum("kI,lJ,klpq->IJpq", W, W, A, optimize=True)
+    xr = rot(xraw)
+    scale = np.array([1 / np.sqrt(v * (v + 1)) if v > 0 else 0.0 for v in S])
+    return S, enew, rot(t["dsf"]), rot(t["tz"]), xr * scale[:, None, None, None], leak, W
+
+
 s2 = t["s2"]
-spins = np.round((-1 + np.sqrt(1 + 4 * np.maximum(s2, 0)))) / 2
 e = t["e"].copy()
 if a.pt2:
     e = e + np.load(a.pt2)["e2a"]
-R, dev = soc.reduced_spin_densities(list(spins), t["tz"], t["x"])
-res = soc.si_soc_from_densities(list(spins), e, t["dsf"], R, hso, norb, extra_ops={"L": ("space", L)})
+s2mat = t["s2mat"] if "s2mat" in t.files else (np.load(a.s2mat)["s2mat"] if a.s2mat else None)
+if s2mat is not None and not a.no_purify:
+    spins, e, dsf, tz, x, leak, W = purify(t, s2mat, e)
+    print(f"spin purification: max |<S^2> - S(S+1)| of the roots {np.abs(s2 - np.round(2 * spin_of(s2)) / 2 * (np.round(2 * spin_of(s2)) / 2 + 1)).max():.3f}"
+          f" -> {leak:.1e} after rotation (residual = contamination from outside the {len(e)} roots)")
+else:
+    spins = np.round(2 * spin_of(s2)) / 2
+    dsf, tz, x = t["dsf"], t["tz"], t["x"]
+    if np.abs(s2 - spins * (spins + 1)).max() > 1e-2:
+        raise SystemExit("roots are spin mixed: give --s2mat (tpsci_s2_matrix.jl) or use a densities file with s2mat")
+R, dev = soc.reduced_spin_densities(list(spins), tz, x)
+res = soc.si_soc_from_densities(list(spins), e, dsf, R, hso, norb, extra_ops={"L": ("space", L)})
 print(f"roots: S = {spins.tolist()}, |S+psi|^2/S(S+1) = {np.round(t['splus_norm2'], 6).tolist()}, "
       f"Tz/X consistency {dev:.1e}, anti-Hermitian part of H {res['antihermitian'] * CM:.1e} cm-1")
 print("spin-free (cm-1):", np.round((e - e.min()) * CM, 3).tolist())

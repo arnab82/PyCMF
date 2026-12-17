@@ -193,3 +193,13 @@ exactly spin pure. The SI-SOC densities of the 24-root M = 10 state: S+ norms 1.
 Cloud limit (15 GB): M = 25 fits only with M_HI = 3, which halves J; M = 25 with the high-spin cluster states
 (M_HI >= 6) needs more memory, already for the cluster operators. Options: the 32 GB Mac or Big Red
 (bigred/run_local.sh, cr2_M.sbatch with tpsci_excited.jl), or a smaller charge range (delta 2) in the cloud.
+
+### M = 25, all spins full (M_HI = 25), 24 roots, 1e-3: Arnab's Mac (32 GB, 4 threads, 24 GB budget)
+
+25,523 configurations, TPSCI 1 h 10 min (11:05 -> 12:15 EST, Dec 17). Ground ladder: gaps 46.9, 94.9, 146.3 cm-1
+(J ~ -23.7; J study M = 25 at 1e-3: -21.8), r2 = 1.011, r3 = 1.039 (super-Lande as before). 20 pair states at
+20,349-21,906 cm-1; six of them spin mixed (<S^2> = 2.53, 5.55, 4.31, 3.68, 3.80, 4.20: near-degenerate S = 1 / S = 2
+pairs). `tpsci_si_soc.py` now rotates the roots into S^2 eigenstates within their span (S^2 = S- S+ for M_S = 0:
+the Gram matrix of S+ psi, saved by tpsci_soc_densities.jl as s2mat or computed by tpsci_s2_matrix.jl) and
+re-diagonalizes H within each spin; checked by mixing an S = 1 and an S = 2 root by 35 deg (SO levels back to 1e-6 cm-1)
+and on the M = 4 run (Tz/X consistency 5.7e-3 -> 5.4e-4: even the ground roots carry ~0.5% S = 1/2 mixing).
