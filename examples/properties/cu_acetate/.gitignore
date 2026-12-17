@@ -1,2 +1,4 @@
 *.chk
 *.log
+tpsci_svp/
+casscf_it47.chk

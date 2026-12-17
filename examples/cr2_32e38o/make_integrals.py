@@ -26,9 +26,12 @@ import pycmf
 
 here = os.path.dirname(os.path.abspath(__file__))
 p = argparse.ArgumentParser(description=__doc__.split('\n\n')[0], formatter_class=argparse.RawDescriptionHelpFormatter)
+p.add_argument('--system', default='cr2', choices=['cr2', 'cu_acetate'],
+               help='cr2: [Cr2(OH)3(tmtacn)2]3+ (32e,38o); cu_acetate: [Cu2(OAc)4(H2O)2] (66e,68o): Cu 3d4d x 2 and '
+                    'the O 2p3p of each carboxylate bridge (both O in one cluster)')
 p.add_argument('--basis', default='def2-svp')
 p.add_argument('--auxbasis', default='def2-universal-jkfit', help='density fitting of ROHF and ooCMF')
-p.add_argument('--geometry', default=os.path.join(here, '..', 'data', 'cr2_pantazis.xyz'))
+p.add_argument('--geometry', default=None, help='default: the system\'s geometry in the repository')
 p.add_argument('--out', default=None, help='output directory (default: the basis name)')
 p.add_argument('--rohf-chk', default=None, help='ROHF checkpoint to reuse (default: <out>/rohf.chk)')
 p.add_argument('--guess-chk', default=None,
@@ -37,6 +40,20 @@ p.add_argument('--conv-tol-grad', type=float, default=1e-5)
 p.add_argument('--max-memory', type=int, default=12000, help='MB')
 p.add_argument('--threads', type=int, default=None)
 args = p.parse_args()
+SYSTEMS = {
+    'cr2': dict(geometry=os.path.join(here, '..', 'data', 'cr2_pantazis.xyz'), charge=3, spin=6, name='cmf_32e38o.npz',
+                labels=[['0 Cr 3d', '0 Cr 4d'], ['1 Cr 3d', '1 Cr 4d']] + [['%d O 2p' % i, '%d O 3p' % i] for i in (2, 3, 4)],
+                fspace=[(5, 2), (2, 5), (3, 3), (3, 3), (3, 3)]),
+    # model geometry: atoms 0, 1 Cu; acetate k: O 2+7k, O 3+7k, C, C, H x 3; waters last (properties/cu_acetate)
+    'cu_acetate': dict(geometry=os.path.join(here, '..', 'properties', 'cu_acetate', 'cu2oac4h2o2_model.xyz'),
+                       charge=0, spin=2, name='cmf_66e68o.npz',
+                       labels=[['0 Cu 3d', '0 Cu 4d'], ['1 Cu 3d', '1 Cu 4d']]
+                       + [['%d O 2p' % (2 + 7 * k), '%d O 3p' % (2 + 7 * k), '%d O 2p' % (3 + 7 * k), '%d O 3p' % (3 + 7 * k)]
+                          for k in range(4)],
+                       fspace=[(5, 4), (4, 5)] + [(6, 6)] * 4),
+}
+sysd = SYSTEMS[args.system]
+args.geometry = args.geometry or sysd['geometry']
 out = args.out or args.basis
 os.makedirs(out, exist_ok=True)
 if args.threads:
@@ -49,7 +66,7 @@ def log(*a):
 
 
 # ---------------------------------------------------------------- ROHF, high spin (S = 3)
-mol = gto.M(atom=args.geometry, basis=args.basis, charge=3, spin=6, max_memory=args.max_memory, verbose=4,
+mol = gto.M(atom=args.geometry, basis=args.basis, charge=sysd['charge'], spin=sysd['spin'], max_memory=args.max_memory, verbose=4,
             output=os.path.join(out, 'pyscf.log'))
 log('%s: %d AOs, %d electrons' % (args.basis, mol.nao, mol.nelectron))
 mf = scf.ROHF(mol).density_fit(auxbasis=args.auxbasis)
@@ -76,8 +93,7 @@ else:
     mf.chkfile = chk
 
 # ---------------------------------------------------------------- AO-cMF (32e, 38o)
-labels = [['0 Cr 3d', '0 Cr 4d'], ['1 Cr 3d', '1 Cr 4d']] + [['%d O 2p' % i, '%d O 3p' % i] for i in (2, 3, 4)]
-fspace = [(5, 2), (2, 5), (3, 3), (3, 3), (3, 3)]
+labels, fspace = sysd['labels'], sysd['fspace']
 cmf = pycmf.CMF(mf)
 cmf.set_clusters_from_ao(labels, fspace, guess='spade')
 cmf.algorithm = 'newton'
@@ -95,7 +111,7 @@ log('ooCMF E = %.10f  converged %s' % (e, cmf.converged))
 # ---------------------------------------------------------------- integrals for TPSChem
 # export_fermicg takes h2 from the density-fitted integrals of mf; replace it by the exact (aa|aa), as the
 # Faraday integrals (ints_h2.npy), and h0/h1 by the exact core Coulomb/exchange
-fn = os.path.join(out, 'cmf_32e38o.npz')
+fn = os.path.join(out, sysd['name'])
 cmf.export_fermicg(fn)
 d = dict(np.load(fn))
 ncore, nact = int(d['ncore']), int(d['nact'])
@@ -114,7 +130,7 @@ log('wrote %s (exact two-electron integrals)' % fn)
 np.savez(os.path.join(out, 'orbitals.npz'), Cdoc=Ccore, Cact=Cact, Cvir=C[:, ncore + nact:],
          clusters=np.concatenate([np.full(len(c), i) for i, c in enumerate(cmf.clusters)]),
          fspace=np.array(fspace), basis=args.basis, auxbasis=args.auxbasis, geometry=os.path.abspath(args.geometry),
-         e_cmf=e)
+         e_cmf=e, charge=sysd['charge'], spin=sysd['spin'])
 molden.from_mo(mol, os.path.join(out, 'cmf.molden'), Cact)
 json.dump({'basis': args.basis, 'nao': mol.nao, 'e_rohf': mf.e_tot, 'e_cmf': e, 'converged': bool(cmf.converged),
            'fspace': fspace, 'clusters': [len(c) for c in cmf.clusters], 'ncore': ncore},

@@ -43,8 +43,14 @@ def fit_j(levels):
 orb = np.load(os.path.join(args.dir, 'orbitals.npz'))
 geometry = str(orb['geometry'])
 if not os.path.isfile(geometry):   # absolute path of the machine that wrote orbitals.npz: use the repository's copy
-    geometry = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', os.path.basename(geometry))
-mol = gto.M(atom=geometry, basis=str(orb['basis']), charge=3, spin=6, max_memory=args.max_memory, verbose=0)
+    here_ = os.path.dirname(os.path.abspath(__file__))
+    for cand in (os.path.join(here_, '..', 'data', os.path.basename(geometry)),
+                 os.path.join(here_, '..', 'properties', 'cu_acetate', os.path.basename(geometry))):
+        if os.path.isfile(cand):
+            geometry = cand
+            break
+charge, spin = (int(orb['charge']), int(orb['spin'])) if 'charge' in orb.files else (3, 6)   # older files: Cr2
+mol = gto.M(atom=geometry, basis=str(orb['basis']), charge=charge, spin=spin, max_memory=args.max_memory, verbose=0)
 mf = scf.ROHF(mol).density_fit(auxbasis=str(orb['auxbasis']))
 chk = args.rohf_chk or os.path.join(args.dir, 'rohf.chk')
 mf.__dict__.update(lib.chkfile.load(chk, 'scf'))
