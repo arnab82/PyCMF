@@ -160,3 +160,30 @@ by S+: at M = 10 the (5,2) sector holds 2 quartets (4A2 and one component of 4T2
 The 4T2 states that give most of the single-ion D are therefore incomplete (and C3-broken) at M = 10: the dimer
 SI-SOC needs M >= 25 and the pair states up to 4T2 x 4A2 in the TPSCI roots: 4 (ground) + 8 (2E x 4A2, S = 1, 2)
 + 12 (2T1 x 4A2) + 24 (4T2 x 4A2, S = 0..3) ~ 48 roots, M_S = 0.
+
+## Phase 2: excited-state TPSCI in the cloud (`../tpsci_excited.jl`)
+
+Following Arnab's direction: cluster bases per M_s sector and a start space built in Fock space.
+- Cluster bases (`spin_complete_basis`): for each electron count (reference +- 3), each M_s sector from the highest
+  down is solved for its own lowest states of S = M_s, and these are lowered by S- into every M_s sector. The basis is
+  spin complete (S+ psi stays in it: |S+ psi|^2 = S(S+1) for all 23 S >= 1 roots of the M = 10 run) and holds M
+  quartets in (5,2) of each Cr (the spin-adapted bases of the J study: two quartets at M = 10).
+  Independently solved sectors without this completion (compute_cluster_eigenbasis) broke the spin: S^2 = 1.5, 2.2,
+  4.5, 11.8 for the ground ladder.
+- Start space: the 4 spin-coupled reference sectors with products of the 10 lowest states of each Cr, plus the 154
+  one-electron transfer sectors (Cr-O, O-Cr, Cr-Cr, alpha and beta) with cluster ground states: 554 configurations.
+
+24 roots (the ground ladder and the 20 2E/2T1 x 4A2 pair states, S = 1, 2), threshold 1e-3, 4 cores:
+
+| run | per-sector states | Cr (5,2), (4,3) | configurations | gaps E1-E0, E2-E1, E3-E2 (cm-1) | J (cm-1) | pair states (cm-1) | time, memory |
+|---|---|---|---|---|---|---|---|
+| M = 10, M_HI = 3 | M up to ref spin, 3 above | 16, 26 | 9,512 | 22.7, 46.2, 72.1 | ~ -11.5 | 19,900-21,700 | 35 min |
+| M = 25, M_HI = 3 | | 31, 56 | 13,541 | 22.6, 46.0, 72.0 | ~ -11.3 | 20,000-21,800 | 1 h, 11 GB |
+| M = 10, M_HI = 3, full M to ref spin + 1/2 | | 16, 26 | (stopped) | ~23, ~44 | ~ -11.6 | | |
+| M = 10, M_HI = 10 (all spins full) | | 30, 40 | 12,718 | 45.4, 91.8, 141.2 | ~ -23 | 20,100-21,700 | 50 min, 11 GB |
+| J study, spin-adapted M = 10, 4 roots, 1e-3 | | 2, 10 | 1,149 | 39.7 (6e-4: 39.7, 80.4, 123.2) | -19.98 | | |
+
+The higher-spin cluster states (above the reference spin: O-bridge triplets, Cr sextets/octets) carry about half of
+J: capping them at 3 per sector halves J, with or without the high-spin charge-transfer states. All ladders are
+exactly spin pure. The SI-SOC densities of the 24-root M = 10 state: S+ norms 1.000, M_S = 0 transition 1RDMs
+16.5 min (24 x 24 roots), spin-flip block longer (S+ psi has 69k configurations).
