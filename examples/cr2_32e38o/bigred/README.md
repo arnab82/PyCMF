@@ -75,3 +75,15 @@ ACCOUNT=r01859 ./submit_scan.sh            # all ten jobs; or ./submit_scan.sh 1
 
 The runs are kept apart from the earlier `svp/M<M>` runs, which used thresh_foi = thresh / 10 and stopped at 6e-4.
 Resources per job are at the top of `submit_scan.sh`, as guesses.
+
+## Cu acetate (66e,68o)/def2-SVP (`submit_cu.sh`)
+
+Same jobs as the Cr2 scan, for M = 10, 25, 50, 2 roots (S = 0, 1): `cu_scan_M<M>` (TPSCI 1e-3 -> 4e-4,
+thresh_foi = thresh / 100, PT2 and TPSCI-PDFT at every threshold) and `cu_pt1_M<M>` (PT1-cMF + PT1-cMF-PDFT).
+The integrals (172 MB) are not in git: the first `submit_cu.sh` copies the ROHF and converged ooCMF orbitals of the
+cloud run (`inputs_cu/`) to `$WORKDIR/cu_svp` and submits `cu_integrals.sbatch` (make_integrals.py re-converges ooCMF
+from them, E(cMF) = -4338.7772571733); the other jobs wait for it. Outputs in `$WORKDIR/cu_svp/scan_f100/`.
+
+```bash
+ACCOUNT=r01859 ./submit_cu.sh              # setup.sh must have been run once (it has, for Cr2)
+```

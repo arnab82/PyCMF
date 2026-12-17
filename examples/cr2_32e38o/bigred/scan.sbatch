@@ -23,9 +23,11 @@ export PDFT_MEM=$(( mem_gb * 1024 / 2 ))
 export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK MKL_NUM_THREADS=$SLURM_CPUS_PER_TASK OPENBLAS_NUM_THREADS=$SLURM_CPUS_PER_TASK
 export JULIA_PKG_OFFLINE=true
 export TPSCI_FOIS_RATIO=${TPSCI_FOIS_RATIO:-100} TPSCI_THRESHS=${TPSCI_THRESHS:-1e-3,8e-4,6e-4,4e-4}
-OUT=svp/scan_f$TPSCI_FOIS_RATIO
+export DIR=${DIR:-svp}
+export TPSCI_NROOTS=${NROOTS:-4} TPSPT1_NROOTS=${NROOTS:-4}
+OUT=$DIR/scan_f$TPSCI_FOIS_RATIO
 
-echo "$STEP M = $M on $(hostname), $THREADS threads, ${mem_gb} GB, heap $HEAP, max_mem_ci $TPSCI_MAX_MEM_CI GB, $(date)"
+echo "$DIR: $STEP M = $M, ${TPSCI_NROOTS} roots, on $(hostname), $THREADS threads, ${mem_gb} GB, heap $HEAP, max_mem_ci $TPSCI_MAX_MEM_CI GB, $(date)"
 if [ "$STEP" = scan ]; then
     echo "thresholds $TPSCI_THRESHS, thresh_foi = thresh / $TPSCI_FOIS_RATIO, PT2 + PDFT at each threshold"
     OUT=$OUT ./queue_scan.sh "$M"; status=$?

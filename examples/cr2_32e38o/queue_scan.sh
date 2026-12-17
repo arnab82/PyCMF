@@ -26,7 +26,7 @@ for M in $Ms; do
     mkdir -p "$d"
     if ! [ -f "$d/.done" ]; then      # tpsci_m.jl skips the thresholds it has saved
         echo "=== M = $M TPSCI, thresholds $TPSCI_THRESHS, thresh_foi = thresh / $TPSCI_FOIS_RATIO, PT2 at each, $(date)"
-        TPSCI_M=$M jl tpsci_m.jl "$D/cmf_32e38o.npz" "$d" >> "$d/tpsci.log" 2>&1 && touch "$d/.done"
+        TPSCI_M=$M jl tpsci_m.jl "${NPZ:-$D/cmf_32e38o.npz}" "$d" >> "$d/tpsci.log" 2>&1 && touch "$d/.done"
     fi
     for k in $(seq 0 $((nthr - 1))); do
         f=$(printf "%s/rdms_t%02d.npz" "$d" "$k")

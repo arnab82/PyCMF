@@ -19,7 +19,7 @@ for M in $Ms; do
     bases=${BASES_FROM:-$D}/M$M/cluster_bases.jld2
     if ! [ -f "$p/rdms_pt1.npz" ]; then
         echo "=== M = $M PT1-cMF (thresh_foi ${TPSPT1_THRESH_FOI:-1e-5}), $(date)"
-        TPSPT1_M=$M TPSPT1_BASES="$bases" jl tps_pt1_m.jl "$D/cmf_32e38o.npz" "$p" >> "$p/pt1.log" 2>&1
+        TPSPT1_M=$M TPSPT1_BASES="$bases" jl tps_pt1_m.jl "${NPZ:-$D/cmf_32e38o.npz}" "$p" >> "$p/pt1.log" 2>&1
     fi
     if [ -f "$p/rdms_pt1.npz" ] && ! [ -f "$p/rdms_pt1_pdft.json" ]; then
         echo "=== M = $M PT1-cMF-PDFT, $(date)"
