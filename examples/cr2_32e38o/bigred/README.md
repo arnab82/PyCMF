@@ -57,3 +57,22 @@ The functional-by-functional table over all M, together with M = 10, 25, 50 if t
 ```bash
 cd .. && python3 pdft_by_functional.py svp --Ms 10 25 50 75 100 125 150
 ```
+
+## Excited states and SI-SOC on the 32 GB Mac (`run_excited_local.sh`)
+
+The properties study (branch `claude/cr2-properties`, `../properties/README.md`) needs M = 25 TPSCI with the
+high-spin cluster states, which does not fit in the 15 GB cloud container. On the Mac:
+
+```bash
+git clone -b claude/cr2-properties https://github.com/arnab82/PyCMF.git     # or: git fetch; git checkout claude/cr2-properties
+cd PyCMF/examples/cr2_32e38o/bigred
+PYTHON=python3.12 ./setup.sh                                               # once (skip if done: it reuses $HOME/cr2_svp)
+caffeinate -i ./run_excited_local.sh > run_excited.log 2>&1 &
+tail -f run_excited.log
+```
+
+Defaults: M = 25 per M_s sector, all spins with full M (M_HI = 25), 24 roots, threshold 1e-3, 75% of RAM, all
+performance cores. Steps: tpsci_excited.jl (cluster bases ~25 min, cluster operators, TPSCI), somf_cmf.py,
+tpsci_soc_densities.jl, tpsci_si_soc.py (with and without the Cr 3p orbitals in h_SO). Outputs in
+`../svp/EXC_M25_HI25_R24/`; the files to send back are printed at the end (`summary.txt`, the logs, `si_soc*.txt`,
+`si_soc*.json`). A stopped run continues where it stopped (rerun the same command).
