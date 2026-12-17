@@ -181,9 +181,15 @@ Following Arnab's direction: cluster bases per M_s sector and a start space buil
 | M = 25, M_HI = 3 | | 31, 56 | 13,541 | 22.6, 46.0, 72.0 | ~ -11.3 | 20,000-21,800 | 1 h, 11 GB |
 | M = 10, M_HI = 3, full M to ref spin + 1/2 | | 16, 26 | (stopped) | ~23, ~44 | ~ -11.6 | | |
 | M = 10, M_HI = 10 (all spins full) | | 30, 40 | 12,718 | 45.4, 91.8, 141.2 | ~ -23 | 20,100-21,700 | 50 min, 11 GB |
+| M = 25, M_HI = 10 | | 45, 70 | out of memory (15 GB) in compute_cluster_ops | | | | bases 25 min |
+| M = 25, M_HI = 6 | | 37, 62 | out of memory (15 GB) in compute_cluster_ops | | | | bases 20 min |
 | J study, spin-adapted M = 10, 4 roots, 1e-3 | | 2, 10 | 1,149 | 39.7 (6e-4: 39.7, 80.4, 123.2) | -19.98 | | |
 
 The higher-spin cluster states (above the reference spin: O-bridge triplets, Cr sextets/octets) carry about half of
 J: capping them at 3 per sector halves J, with or without the high-spin charge-transfer states. All ladders are
 exactly spin pure. The SI-SOC densities of the 24-root M = 10 state: S+ norms 1.000, M_S = 0 transition 1RDMs
 16.5 min (24 x 24 roots), spin-flip block longer (S+ psi has 69k configurations).
+
+Cloud limit (15 GB): M = 25 fits only with M_HI = 3, which halves J; M = 25 with the high-spin cluster states
+(M_HI >= 6) needs more memory, already for the cluster operators. Options: the 32 GB Mac or Big Red
+(bigred/run_local.sh, cr2_M.sbatch with tpsci_excited.jl), or a smaller charge range (delta 2) in the cloud.
