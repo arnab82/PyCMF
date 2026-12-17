@@ -30,3 +30,16 @@ carboxylate bridges as clusters (the Cr2 recipe). Experimental values are from m
 
 Next: crystal-structure geometry; NEVPT2 diagonal (`--energies`); TPSCI with Cu 3d4d + 4 O2C bridge clusters;
 exact SSC (ssc_integrals over the full CAS) instead of the point dipole.
+
+## TPSCI, TPSCI+PT2 and TPSCI-PDFT, (66e,68o)/def2-SVP, M = 10
+
+ooCMF clusters: two Cu 3d4d (10 orbitals each) and four acetate bridges (O 2p + C 2p + O 3p, 12 orbitals each).
+TPSCI 1e-3 -> 8e-4 -> 6e-4 (thresh_foi = thresh / 10), 2 roots (S = 0, 1), PT2 at 6e-4. J for H = -2J S_A.S_B
+(experiment 2J ~ -296 cm-1, J ~ -148). Files in `results_tpsci_svp/`.
+
+| method | J / cm-1 | 2J / cm-1 |
+|---|---|---|
+| CASSCF(18,10) (above) | -9.5 | -18.9 |
+| TPSCI var, 6e-4 (2284 configurations) | -21.20 | -42.4 |
+| TPSCI + PT2 | -20.72 | -41.4 |
+| TPSCI-PDFT, 12 functionals | -30.1 (MC23) to -35.7 (ftLDA) | -60 to -71 |

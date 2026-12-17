@@ -1,0 +1,2 @@
+file,M,thresh,ncfg,j_tpsci_var,j_tpsci_pt2,j_rdm_df,j_pdft_tLDA,j_pdft_ftLDA,j_pdft_tPBE,j_pdft_ftPBE,j_pdft_tBLYP,j_pdft_ftBLYP,j_pdft_trevPBE,j_pdft_ftrevPBE,j_pdft_tOPBE,j_pdft_tM06L,j_pdft_tPBE0,j_pdft_MC23
+../properties/cu_acetate/tpsci_svp/M10/rdms_t02.npz,10,0.0006,2284,-21.1953,-20.7214,-21.2007,-34.6981,-35.6640,-34.2344,-34.8382,-33.5989,-34.6405,-34.0198,-34.4900,-34.9754,-32.9385,-30.9760,-30.0797
