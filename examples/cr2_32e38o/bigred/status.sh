@@ -11,7 +11,9 @@ case "${1:-cr2}" in
     *)  roots=("$WORKDIR/svp/scan_f100" "$WORKDIR/svp") ;;
 esac
 command -v squeue >/dev/null && squeue -u "$USER" -o "%.10i %.16j %.3t %.11M %.5C %.6m %R" && echo
-py=python3; [ -x "$WORKDIR/venv/bin/python" ] && py=$WORKDIR/venv/bin/python
+# the venv python needs the python module's libpython; any python3 reads the json files
+py=python3
+"$WORKDIR/venv/bin/python" -c 1 2>/dev/null && py=$WORKDIR/venv/bin/python
 for R in "${roots[@]}"; do
     [ -d "$R" ] || continue
     echo "################ $R"
