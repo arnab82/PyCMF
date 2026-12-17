@@ -50,7 +50,9 @@ def main():
     p.add_argument("--avas", default="", help="AVAS labels, e.g. 'Cr 3d' (else ROHF orbitals around the HOMO)")
     p.add_argument("--roots", required=True, help="2S:n,... e.g. 3:10,1:15")
     p.add_argument("--sa-spin", action="store_true", help="state-average the first spin block only")
-    p.add_argument("--somf", default="amfi", choices=["amfi", "full", "1e"])
+    p.add_argument("--somf", default="amfi", choices=["amfi", "full", "direct", "1e"])
+    p.add_argument("--mo-chk", default="", help="restart: take ROHF and (SA-)CASSCF orbitals from this checkpoint "
+                                               "(a previous run's *_rohf.chk) and skip the orbital optimization")
     p.add_argument("--origin", default="metal", help="gauge origin for L: 'metal' (first transition metal), "
                                                      "'charge' or x,y,z in Angstrom")
     p.add_argument("--energies", default="", help="json {label: E_h} to replace the CASSCF diagonal (NEVPT2...)")
@@ -68,7 +70,10 @@ def main():
         mf = mf.density_fit(auxbasis=a.df)   # CASSCF / CASCI of a DF mean field use the same fitting
     mf = mf.newton() if mol.nao > 400 else mf
     mf.chkfile = os.path.splitext(a.out)[0] + "_rohf.chk"
-    mf.kernel()
+    if a.mo_chk:
+        mf.__dict__.update(lib.chkfile.load(a.mo_chk, "scf"))
+    else:
+        mf.kernel()
 
     mc = mcscf.CASSCF(mf, a.ncas, a.nelecas)
     mo = mf.mo_coeff
@@ -87,8 +92,18 @@ def main():
         weights += [1 / nst] * n
     mc = mcaddons.state_average_mix_(mc, solvers, weights)
     mc.max_cycle_macro = 200
-    mc.kernel(mo)
-    mo = mc.mo_coeff
+    if a.mo_chk:   # orbitals of an earlier (possibly unfinished) SA-CASSCF; pyscf checkpoints every macro iteration
+        saved = lib.chkfile.load(a.mo_chk, "mcscf")
+        mo = saved["mo_coeff"]
+        assert int(saved["ncas"]) == a.ncas and int(saved["ncore"]) == mc.ncore
+        dm1 = saved["casdm1"]
+        dm1 = dm1 if dm1.ndim == 2 else np.diag(dm1)
+        cc, ca = mo[:, :mc.ncore], mo[:, mc.ncore:mc.ncore + a.ncas]
+        dm_sa = 2 * cc @ cc.T + ca @ dm1 @ ca.T
+    else:
+        mc.kernel(mo)
+        mo = mc.mo_coeff
+        dm_sa = mc.make_rdm1()
     act = mo[:, mc.ncore:mc.ncore + a.ncas]
 
     ci = mcscf.CASCI(mf, a.ncas, a.nelecas)
@@ -105,7 +120,7 @@ def main():
     if a.somf == "1e":
         hso_ao = soc.somf_ao(mol, None, one_electron_only=True)
     else:
-        hso_ao = soc.somf_ao(mol, mc.make_rdm1(), mode=a.somf)
+        hso_ao = soc.somf_ao(mol, dm_sa, mode=a.somf)
     if a.origin == "metal":
         tm = [i for i in range(mol.natm) if 21 <= gto.charge(mol.atom_symbol(i)) <= 30
               or 39 <= gto.charge(mol.atom_symbol(i)) <= 48]
