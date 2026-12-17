@@ -50,3 +50,32 @@ function s2_matrix(psi::TPSChem.TPSCIstate{T,N,R}, cluster_ops) where {T,N,R}
     c1 = TPSChem.get_vector(psi1)
     return c1' * c1, psi1
 end
+
+"""
+Cluster operators for transition 1RDMs and S+ only (A, a, B, b, Aa, Bb, Ab, Ba; the keys compute_1rdm_threaded,
+compute_1rdm_sf_threaded and splus use), in the (pq.., I, J) layout of TPSChem.compute_cluster_ops. The 2- and 3-body
+operators the Hamiltonian needs (AAa, ABa, ...: norb^3 x states^2 per Fock transition) are not built, which is
+most of the memory of compute_cluster_ops for large cluster bases.
+"""
+function compute_cluster_ops_1body(cluster_bases, ::Type{T}=Float64) where {T}
+    out = Vector{TPSChem.ClusterOps{T}}(undef, length(cluster_bases))
+    for cb in cluster_bases
+        ci = cb.cluster
+        ops = TPSChem.ClusterOps(ci, T=T)
+        ops["A"], ops["a"] = TPSChem.tdm_A(cb, "alpha")
+        ops["B"], ops["b"] = TPSChem.tdm_A(cb, "beta")
+        ops["Aa"] = TPSChem.tdm_Aa(cb, "alpha")
+        ops["Bb"] = TPSChem.tdm_Aa(cb, "beta")
+        ops["Ab"], ops["Ba"] = TPSChem.tdm_Ab(cb)
+        for opstring in collect(keys(ops))
+            for ftrans in collect(keys(ops[opstring]))
+                data = ops[opstring][ftrans]
+                ops[opstring][ftrans] = copy(reshape(data, (prod(size(data)[1:end-2]), size(data, ndims(data) - 1),
+                                                            size(data, ndims(data)))))
+            end
+        end
+        out[ci.idx] = ops
+        GC.gc(false)
+    end
+    return out
+end

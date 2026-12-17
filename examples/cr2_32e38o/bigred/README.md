@@ -76,3 +76,18 @@ performance cores. Steps: tpsci_excited.jl (cluster bases ~25 min, cluster opera
 tpsci_soc_densities.jl, tpsci_si_soc.py (with and without the Cr 3p orbitals in h_SO). Outputs in
 `../svp/EXC_M25_HI25_R24/`; the files to send back are printed at the end (`summary.txt`, the logs, `si_soc*.txt`,
 `si_soc*.json`). A stopped run continues where it stopped (rerun the same command).
+
+### Excited states on Big Red (`submit_excited.sh`, `excited.sbatch`)
+
+The same chain under Slurm (`excited.sbatch` runs `run_excited_local.sh` with the job's memory and cores):
+
+```bash
+git fetch && git checkout claude/cr2-properties && git pull
+./setup.sh                                   # once, if not done for this WORKDIR
+ACCOUNT=<allocation> ./submit_excited.sh r24 # M = 25, all spins full, 24 roots: 64 GB, 16 cores, 1 day
+ACCOUNT=<allocation> ./submit_excited.sh r60 # 60 roots (up to the 4T2 x 4A2 pair states): 200 GB, 64 cores, 2 days
+```
+
+The densities and S^2 steps build only the one-body cluster operators (A, a, B, b, Aa, Bb, Ab, Ba): identical
+densities, on the M = 4 test 18 s instead of 195 s for the operators and 2 GB peak for the whole step. Outputs in
+`$WORKDIR/svp/EXC_M25_HI25_R<roots>/`; send back `summary.txt`, `si_soc*.txt`, `si_soc*.json` and the job's .out file.

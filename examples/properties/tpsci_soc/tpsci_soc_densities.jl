@@ -62,8 +62,7 @@ else
     e = saved["e0a"]
     b = load(joinpath(dirname(src), "cluster_bases.jld2"))
     cluster_bases = b["cluster_bases"]
-    t = @elapsed cluster_ops = TPSChem.compute_cluster_ops(cluster_bases, ints)
-    TPSChem.add_cmf_operators!(cluster_ops, cluster_bases, ints, d1.a, d1.b)
+    t = @elapsed cluster_ops = compute_cluster_ops_1body(cluster_bases)   # one-body operators only (memory)
     @printf(" %d roots, %d configurations; cluster operators %.1f s\n", length(e), length(psi), t); flush(stdout)
 end
 R = length(e)
@@ -93,3 +92,4 @@ perm(g) = permutedims(g, (3, 4, 1, 2))
 npzwrite(outfile, Dict("e" => collect(e) .+ ints.h0, "s2" => s2, "dsf" => perm(gaa .+ gbb), "tz" => perm(gaa .- gbb),
                        "x" => perm(gab), "splus_norm2" => nrm, "s2mat" => s2mat, "x_scale" => scale))
 @printf(" wrote %s\n", outfile)
+@printf(" peak memory %.2f GB\n", Sys.maxrss() / 2^30)
