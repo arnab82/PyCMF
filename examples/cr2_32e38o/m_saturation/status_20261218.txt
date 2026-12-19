@@ -1,0 +1,51 @@
+################ /N/scratch/abachhar/cr2_svp/svp/scan_f100
+== M10
+   TPSCI finished
+   t00 eps 1.0e-03 ncfg    931  J(var)  -19.826  J(+PT2)  -20.724
+   t01 eps 8.0e-04 ncfg   1378  J(var)  -19.941  J(+PT2)  -20.770
+   t02 eps 6.0e-04 ncfg   1984  J(var)  -20.229  J(+PT2)  -20.863
+   t03 eps 4.0e-04 ncfg   3460  J(var)  -20.394  J(+PT2)  -20.849
+   t00 PDFT J: tLDA -29.97 ftLDA -30.47 tPBE -28.09 ftPBE -28.05 tBLYP -27.56 ftBLYP -28.47 trevPBE -27.64 ftrevPBE -27.34 tOPBE -25.42 tM06L -26.07 tPBE0 -26.03 MC23 -27.82  (range -30.47 to -25.42)
+   t01 PDFT J: tLDA -29.99 ftLDA -30.52 tPBE -28.13 ftPBE -28.12 tBLYP -27.58 ftBLYP -28.52 trevPBE -27.67 ftrevPBE -27.40 tOPBE -25.45 tM06L -26.09 tPBE0 -26.09 MC23 -27.87  (range -30.52 to -25.45)
+   t02 PDFT J: tLDA -30.32 ftLDA -30.87 tPBE -28.45 ftPBE -28.46 tBLYP -27.90 ftBLYP -28.85 trevPBE -27.99 ftrevPBE -27.73 tOPBE -25.75 tM06L -26.35 tPBE0 -26.40 MC23 -28.16  (range -30.87 to -25.75)
+   t03 PDFT J: tLDA -30.84 ftLDA -31.41 tPBE -28.97 ftPBE -28.97 tBLYP -28.40 ftBLYP -29.36 trevPBE -28.49 ftrevPBE -28.22 tOPBE -26.22 tM06L -26.79 tPBE0 -26.83 MC23 -28.57  (range -31.41 to -26.22)
+== M25
+   TPSCI finished
+   t00 eps 1.0e-03 ncfg   2169  J(var)  -21.477  J(+PT2)  -25.110
+   t01 eps 8.0e-04 ncfg   3647  J(var)  -22.472  J(+PT2)  -25.513
+   t02 eps 6.0e-04 ncfg   5465  J(var)  -23.918  J(+PT2)  -26.051
+   t03 eps 4.0e-04 ncfg  10524  J(var)  -24.670  J(+PT2)  -26.228
+   t00 PDFT J: tLDA -33.69 ftLDA -34.10 tPBE -31.45 ftPBE -31.35 tBLYP -30.72 ftBLYP -31.54 trevPBE -30.97 ftrevPBE -30.64 tOPBE -29.05 tM06L -29.15 tPBE0 -28.96 MC23 -30.35  (range -34.10 to -28.96)
+   t01 PDFT J: tLDA -35.25 ftLDA -35.64 tPBE -32.93 ftPBE -32.78 tBLYP -32.18 ftBLYP -32.90 trevPBE -32.43 ftrevPBE -32.04 tOPBE -30.55 tM06L -30.52 tPBE0 -30.32 MC23 -31.56  (range -35.64 to -30.32)
+   t02 PDFT J: tLDA -37.87 ftLDA -38.21 tPBE -35.42 ftPBE -35.18 tBLYP -34.65 ftBLYP -35.27 trevPBE -34.88 ftrevPBE -34.40 tOPBE -33.11 tM06L -32.75 tPBE0 -32.55 MC23 -33.56  (range -38.21 to -32.55)
+   t03 PDFT J: tLDA -39.31 ftLDA -39.68 tPBE -36.84 ftPBE -36.57 tBLYP -36.01 ftBLYP -36.64 trevPBE -36.31 ftrevPBE -35.76 tOPBE -34.57 tM06L -33.96 tPBE0 -33.81 MC23 -34.72  (range -39.68 to -33.81)
+== M50
+   TPSCI finished
+   t00 eps 1.0e-03 ncfg   6745  J(var)  -21.474  J(+PT2)  -25.178
+   t01 eps 8.0e-04 ncfg   6752  J(var)  -21.406  J(+PT2)  -25.145
+   t02 eps 6.0e-04 ncfg  12225  J(var)  -22.556  J(+PT2)  -25.489
+   t03 eps 4.0e-04 ncfg  16877  J(var)  -23.341  J(+PT2)  -25.663
+   t00 PDFT J: tLDA -34.71 ftLDA -35.19 tPBE -32.53 ftPBE -32.39 tBLYP -31.75 ftBLYP -32.64 trevPBE -32.06 ftrevPBE -31.64 tOPBE -30.05 tM06L -30.13 tPBE0 -29.78 MC23 -31.32  (range -35.19 to -29.78)
+   t01 PDFT J: tLDA -34.60 ftLDA -35.08 tPBE -32.43 ftPBE -32.29 tBLYP -31.65 ftBLYP -32.54 trevPBE -31.95 ftrevPBE -31.53 tOPBE -29.93 tM06L -30.03 tPBE0 -29.68 MC23 -31.24  (range -35.08 to -29.68)
+   t02 PDFT J: tLDA -37.32 ftLDA -37.87 tPBE -35.12 ftPBE -34.92 tBLYP -34.27 ftBLYP -35.18 trevPBE -34.61 ftrevPBE -34.10 tOPBE -32.59 tM06L -32.23 tPBE0 -31.98 MC23 -33.40  (range -37.87 to -31.98)
+   t03 PDFT J: tLDA -38.06 ftLDA -38.60 tPBE -35.76 ftPBE -35.52 tBLYP -34.85 ftBLYP -35.75 trevPBE -35.23 ftrevPBE -34.66 tOPBE -33.25 tM06L -32.71 tPBE0 -32.66 MC23 -34.03  (range -38.60 to -32.66)
+== M75
+   TPSCI finished
+   t00 eps 1.0e-03 ncfg   7333  J(var)  -21.657  J(+PT2)  -25.453
+   t01 eps 8.0e-04 ncfg   7363  J(var)  -21.505  J(+PT2)  -25.395
+   t02 eps 6.0e-04 ncfg  13750  J(var)  -22.854  J(+PT2)  -25.816
+   t03 eps 4.0e-04 ncfg  19384  J(var)  -23.692  J(+PT2)  -25.982
+   t00 PDFT J: tLDA -35.06 ftLDA -35.52 tPBE -32.85 ftPBE -32.68 tBLYP -32.05 ftBLYP -32.92 trevPBE -32.36 ftrevPBE -31.91 tOPBE -30.39 tM06L -30.41 tPBE0 -30.06 MC23 -31.57  (range -35.52 to -30.06)
+   t01 PDFT J: tLDA -34.55 ftLDA -35.04 tPBE -32.39 ftPBE -32.23 tBLYP -31.60 ftBLYP -32.52 trevPBE -31.90 ftrevPBE -31.46 tOPBE -29.88 tM06L -29.95 tPBE0 -29.67 MC23 -31.27  (range -35.04 to -29.67)
+   t02 PDFT J: tLDA -37.65 ftLDA -38.18 tPBE -35.40 ftPBE -35.18 tBLYP -34.53 ftBLYP -35.43 trevPBE -34.89 ftrevPBE -34.35 tOPBE -32.89 tM06L -32.46 tPBE0 -32.27 MC23 -33.66  (range -38.18 to -32.27)
+   t03 PDFT J: tLDA -38.14 ftLDA -38.67 tPBE -35.80 ftPBE -35.54 tBLYP -34.89 ftBLYP -35.77 trevPBE -35.27 ftrevPBE -34.67 tOPBE -33.28 tM06L -32.73 tPBE0 -32.78 MC23 -34.16  (range -38.67 to -32.73)
+== M100
+   now:  Compute <0|H|0>:
+   t00 eps 1.0e-03 ncfg   6650  J(var)  -21.526  J(+PT2)  -25.449
+   t01 eps 8.0e-04 ncfg   6681  J(var)  -21.328  J(+PT2)  -25.381
+   t02 eps 6.0e-04 ncfg  14030  J(var)  -22.767  J(+PT2)  -25.886
+== PT1_M10
+   PT1-cMF-PDFT J: tLDA -17.36
+################ /N/scratch/abachhar/cr2_svp/svp
+== M100
+   t02 eps 6.0e-04 ncfg  17044  J(var)  -23.121  J(+PT2)  -25.944
