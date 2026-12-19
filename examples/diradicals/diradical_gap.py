@@ -51,6 +51,8 @@ def casscf(mol, ncas, nelecas, spin):
     mfs = mft if spin == 2 else scf.RHF(mol).run(conv_tol=1e-10)
     s = spin // 2
     mc = mcscf.CASSCF(mfs, ncas, (nelecas // 2 + s, nelecas // 2 - s))
+    # spin penalty; the CASCI below restarts from this CI vector, else in Ms = 0 the solver can land on the Ms = 0
+    # component of the triplet ground state (or a mixture), far from the singlet
     mc.fcisolver = fci.addons.fix_spin_(fci.direct_spin1.FCI(mol), ss=s * (s + 1), shift=1.0)
     mc.fcisolver.conv_tol = 1e-11
     mc.conv_tol, mc.verbose = 1e-10, 0
@@ -102,7 +104,8 @@ for basis in args.basis:
         ci = mcscf.CASCI(mf, ncas, mc.nelecas)
         ci.fcisolver = mc.fcisolver
         ci.verbose = 0
-        ci.kernel(mc.mo_coeff)                       # canonical core/virtuals for NEVPT2
+        ci.kernel(mc.mo_coeff, ci0=mc.ci)            # canonical core/virtuals for NEVPT2
+        assert abs(ci.e_tot - mc.e_tot) < 1e-7, 'CASCI %.8f differs from CASSCF %.8f' % (ci.e_tot, mc.e_tot)
         e2 = mrpt.NEVPT(ci).kernel()
         pd = mcpdft.CASSCF(mf, 'tPBE', ncas, mc.nelecas)
         pd.fcisolver = mc.fcisolver
