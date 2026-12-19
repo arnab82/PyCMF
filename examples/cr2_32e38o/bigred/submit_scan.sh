@@ -6,7 +6,9 @@
 #   ACCOUNT=r01859 ./submit_scan.sh 10 25           # some M
 #   STEPS=pt1 ACCOUNT=r01859 ./submit_scan.sh 100   # only one kind
 #   TPSCI_FOIS=1e-6 STEPS=scan ACCOUNT=r01859 ./submit_scan.sh   # fixed thresh_foi = 1e-6 for every M and threshold,
-#                                                    # outputs in svp/scan_foi1e-6/M<M>, jobs cr2_foi_M<M>
+#                                                    # outputs in svp/scan_foi1e-6/M<M>, jobs cr2_foi_M<M>;
+#                                                    # thresholds 1e-3 .. 4e-4, then 2e-4 and 1e-4. A job that runs
+#                                                    # out of time continues from its checkpoints when resubmitted
 #
 # Resources are guesses (M = 75 with thresh_foi = thresh / 10 needed ~20 GB to 6e-4 on a 32 GB Mac; /100 and 4e-4
 # make the search spaces and CI larger). At most 200G / 96 cores per job, what the allocation gets in practice. Check sacct -j <id> -o JobID,MaxRSS,Elapsed after the small M.

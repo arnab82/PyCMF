@@ -53,7 +53,9 @@ def mk(ax, m, x, y, **kw):
             mec=s['color'] if 'mfc' in s else 'white', ms=7, mew=1.4, lw=1.8, **kw)
 
 fig = plt.figure(figsize=(12, 10))
-TH = 4e-4
+TH = float(os.environ.get('PLOT_THRESH', '4e-4'))   # PLOT_THRESH=1e-4 for the tightest fixed-foi threshold
+ROOT = os.environ.get('STATUS_ROOT', 'scan_f100')
+FOI = ('thresh_foi = ' + ROOT[8:] + ' fixed') if ROOT.startswith('scan_foi') else 'thresh_foi = thresh/' + ROOT[6:]
 gs = GridSpec(2, 1, figure=fig, height_ratios=[1, 1], hspace=0.38)
 allM = sorted(data[TH])
 for k, th in enumerate([TH]):
@@ -101,10 +103,10 @@ ax.set_yticks([0.01, 0.03, 0.1, 0.3, 1, 3, 10], ['0.01', '0.03', '0.1', '0.3', '
 ax.set_xticks(range(len(meths)), [NAME.get(m, m) for m in meths], fontsize=9)
 ax.set_xlim(-0.6, len(meths) - 0.4); ax.grid(axis='x', visible=False)
 ax.set_ylabel(r'$|\Delta J|$ per step in M (cm$^{-1}$)')
-ax.set_title('(b) Change of J with each increase of M, every method, thresh = 4e-4',
+ax.set_title('(b) Change of J with each increase of M, every method, thresh = %g' % TH,
              loc='left', color=INK)
 h2, l2 = ax.get_legend_handles_labels()
 fig.legend(h + h2, l + l2, loc='lower center', ncol=5, frameon=False, bbox_to_anchor=(0.5, -0.03))
-fig.suptitle(r'Cr$_2$ (32e, 38o) def2-SVP: saturation of $J$ with M  (TPSCI, $\delta=3$, thresh = 4e-4, thresh_foi = thresh/100;'
-             r'  $H=-2J\,\mathbf{S}_A\cdot\mathbf{S}_B$)', color=INK, fontsize=12, x=0.01, ha='left', y=0.95)
+fig.suptitle(r'Cr$_2$ (32e, 38o) def2-SVP: saturation of $J$ with M  (TPSCI, $\delta=3$, thresh = %g, %s;' % (TH, FOI)
+             + r'  $H=-2J\,\mathbf{S}_A\cdot\mathbf{S}_B$)', color=INK, fontsize=12, x=0.01, ha='left', y=0.95)
 fig.savefig(out, dpi=200, bbox_inches='tight'); print('wrote', out)

@@ -22,7 +22,9 @@ export TPSCI_MAX_MEM_CI=$(( mem_gb / 4 ))
 export PDFT_MEM=$(( mem_gb * 1024 / 2 ))
 export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK MKL_NUM_THREADS=$SLURM_CPUS_PER_TASK OPENBLAS_NUM_THREADS=$SLURM_CPUS_PER_TASK
 export JULIA_PKG_OFFLINE=true
-export TPSCI_FOIS_RATIO=${TPSCI_FOIS_RATIO:-100} TPSCI_THRESHS=${TPSCI_THRESHS:-1e-3,8e-4,6e-4,4e-4}
+export TPSCI_FOIS_RATIO=${TPSCI_FOIS_RATIO:-100}
+[ -n "${TPSCI_FOIS:-}" ] && def_thr=1e-3,8e-4,6e-4,4e-4,2e-4,1e-4 || def_thr=1e-3,8e-4,6e-4,4e-4
+export TPSCI_THRESHS=${TPSCI_THRESHS:-$def_thr}
 export DIR=${DIR:-svp}
 export TPSCI_NROOTS=${NROOTS:-4} TPSPT1_NROOTS=${NROOTS:-4}
 export TPSCI_FOIS=${TPSCI_FOIS:-}          # fixed thresh_foi (e.g. 1e-6) instead of thresh / ratio

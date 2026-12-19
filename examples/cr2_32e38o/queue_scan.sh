@@ -16,7 +16,10 @@ export TPSCI_FOIS_RATIO=${TPSCI_FOIS_RATIO:-100}
 export TPSCI_FOIS=${TPSCI_FOIS:-}
 if [ -n "$TPSCI_FOIS" ]; then foi_desc="$TPSCI_FOIS (fixed)"; OUT=${OUT:-$D/scan_foi${TPSCI_FOIS}}
 else foi_desc="thresh / $TPSCI_FOIS_RATIO"; OUT=${OUT:-$D/scan_f${TPSCI_FOIS_RATIO}}; fi
-export TPSCI_THRESHS=${TPSCI_THRESHS:-1e-3,8e-4,6e-4,4e-4} TPSCI_PT2=1 TPSCI_PT2_LAST=0 TPSCI_RDMS=all
+# with a fixed thresh_foi the schedule goes on to 2e-4 and 1e-4: the (O2)2 test showed TPSCI-PDFT J can sit on a
+# plateau several cm-1 off through 1e-3..4e-4 while TPSCI J is converged
+[ -n "${TPSCI_FOIS:-}" ] && def_thr=1e-3,8e-4,6e-4,4e-4,2e-4,1e-4 || def_thr=1e-3,8e-4,6e-4,4e-4
+export TPSCI_THRESHS=${TPSCI_THRESHS:-$def_thr} TPSCI_PT2=1 TPSCI_PT2_LAST=0 TPSCI_RDMS=all
 export TPSCI_MAX_MEM_CI=${TPSCI_MAX_MEM_CI:-4}
 nthr=$(echo "$TPSCI_THRESHS" | tr ',' '\n' | wc -l)
 jl() { JULIA_PKG_SERVER="" julia --heap-size-hint=${HEAP:-11G} --project="$TPSCHEM" -t ${THREADS:-4} "$@"; }
@@ -27,7 +30,9 @@ pdft() {   # pdft <rdm file>
 for M in $Ms; do
     d=$OUT/M$M
     mkdir -p "$d"
-    if ! [ -f "$d/.done" ]; then      # tpsci_m.jl skips the thresholds it has saved
+    last=$(printf "%s/rdms_t%02d.npz" "$d" $((nthr - 1)))
+    if ! [ -f "$d/.done" ] || ! [ -f "$last" ]; then   # tpsci_m.jl skips the thresholds it has saved, so a longer
+                                                      # schedule continues from the last saved threshold
         echo "=== M = $M TPSCI, thresholds $TPSCI_THRESHS, thresh_foi = $foi_desc, PT2 at each, $(date)"
         TPSCI_M=$M jl tpsci_m.jl "${NPZ:-$D/cmf_32e38o.npz}" "$d" >> "$d/tpsci.log" 2>&1 && touch "$d/.done"
     fi

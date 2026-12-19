@@ -23,7 +23,7 @@ for R in "${roots[@]}"; do
         echo "== $(basename "$d")"
         last=$(grep -aE "Selected CI Iteration|TPSCI Iter|2RDM|on-cluster|E2|threshold|seconds" "$d/tpsci.log" 2>/dev/null | tail -1)
         [ -f "$d/.done" ] || [ -f "$d/.pt2_done" ] && echo "   TPSCI finished" || echo "   now: ${last:-(no log yet: building cluster states)}"
-        grep -h "^t0" "$d/summary.txt" 2>/dev/null | awk '{printf "   %s eps %s ncfg %6s  J(var) %8s  J(+PT2) %8s\n", $1, $3, $5, $(NF-2), $NF}'
+        grep -h "^t[0-9]" "$d/summary.txt" 2>/dev/null | tac | awk '!seen[$1]++' | tac | awk '{printf "   %s eps %s ncfg %6s  J(var) %8s  J(+PT2) %8s\n", $1, $3, $5, $(NF-2), $NF}'
         for j in "$d"/rdms_t0*_pdft.json; do
             [ -f "$j" ] && $py - "$j" <<'PY'
 import json, sys
