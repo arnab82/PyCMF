@@ -5,13 +5,14 @@
 J / cm-1 for H = -2J SA.SB. The thresh fit uses the three tightest thresholds; the M fit uses M = 50, 75
 (solid) and M = 25, 50, 75 (dotted). M = 10 is shown but not fitted.
 """
+import os
 import re, sys, json
 import numpy as np, matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
 
-def read_status(path, root='scan_f100'):
+def read_status(path, root=os.environ.get('STATUS_ROOT', 'scan_f100')):   # STATUS_ROOT=scan_foi1e-6 for the fixed-foi scan
     data, M, inside = {}, None, False
     for line in open(path):
         s = line.strip()

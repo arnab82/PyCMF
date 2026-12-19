@@ -25,11 +25,13 @@ export JULIA_PKG_OFFLINE=true
 export TPSCI_FOIS_RATIO=${TPSCI_FOIS_RATIO:-100} TPSCI_THRESHS=${TPSCI_THRESHS:-1e-3,8e-4,6e-4,4e-4}
 export DIR=${DIR:-svp}
 export TPSCI_NROOTS=${NROOTS:-4} TPSPT1_NROOTS=${NROOTS:-4}
-OUT=$DIR/scan_f$TPSCI_FOIS_RATIO
+export TPSCI_FOIS=${TPSCI_FOIS:-}          # fixed thresh_foi (e.g. 1e-6) instead of thresh / ratio
+if [ -n "$TPSCI_FOIS" ]; then OUT=$DIR/scan_foi$TPSCI_FOIS; foi_desc="$TPSCI_FOIS (fixed)"
+else OUT=$DIR/scan_f$TPSCI_FOIS_RATIO; foi_desc="thresh / $TPSCI_FOIS_RATIO"; fi
 
 echo "$DIR: $STEP M = $M, ${TPSCI_NROOTS} roots, on $(hostname), $THREADS threads, ${mem_gb} GB, heap $HEAP, max_mem_ci $TPSCI_MAX_MEM_CI GB, $(date)"
 if [ "$STEP" = scan ]; then
-    echo "thresholds $TPSCI_THRESHS, thresh_foi = thresh / $TPSCI_FOIS_RATIO, PT2 + PDFT at each threshold"
+    echo "thresholds $TPSCI_THRESHS, thresh_foi = $foi_desc, PT2 + PDFT at each threshold"
     OUT=$OUT ./queue_scan.sh "$M"; status=$?
     cat "$OUT/M$M/summary.txt" 2>/dev/null
 else

@@ -5,6 +5,7 @@
 
 J / cm-1 for H = -2J SA.SB.
 """
+import os
 import re, sys
 import numpy as np, matplotlib
 matplotlib.use('Agg')
@@ -12,7 +13,7 @@ import matplotlib.pyplot as plt
 
 FUNCS = ['tPBE', 'ftPBE', 'tPBE0', 'MC23']           # lines; the grey band spans all 12 functionals
 
-def read_status(path, root='scan_f100'):
+def read_status(path, root=os.environ.get('STATUS_ROOT', 'scan_f100')):   # STATUS_ROOT=scan_foi1e-6 for the fixed-foi scan
     data, M, inside = {}, None, False                 # data[tag][M] = dict(th, n, jv, jp, pdft)
     for line in open(path):
         s = line.strip()

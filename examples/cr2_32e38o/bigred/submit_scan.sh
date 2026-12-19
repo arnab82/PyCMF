@@ -5,6 +5,8 @@
 #   ACCOUNT=r01859 ./submit_scan.sh                 # M = 10 25 50 75 100, both kinds
 #   ACCOUNT=r01859 ./submit_scan.sh 10 25           # some M
 #   STEPS=pt1 ACCOUNT=r01859 ./submit_scan.sh 100   # only one kind
+#   TPSCI_FOIS=1e-6 STEPS=scan ACCOUNT=r01859 ./submit_scan.sh   # fixed thresh_foi = 1e-6 for every M and threshold,
+#                                                    # outputs in svp/scan_foi1e-6/M<M>, jobs cr2_foi_M<M>
 #
 # Resources are guesses (M = 75 with thresh_foi = thresh / 10 needed ~20 GB to 6e-4 on a 32 GB Mac; /100 and 4e-4
 # make the search spaces and CI larger). At most 200G / 96 cores per job, what the allocation gets in practice. Check sacct -j <id> -o JobID,MaxRSS,Elapsed after the small M.
@@ -32,7 +34,8 @@ for M in $Ms; do
     for S in $STEPS; do
         v="${S}_$M[@]"; r=(${!v:-200G 96 2-00:00:00})
         echo "submit $S M=$M: mem ${r[0]}, ${r[1]} cores, time ${r[2]}"
-        sbatch -A "$ACCOUNT" -J "cr2_${S}_M$M" --mem="${r[0]}" -c "${r[1]}" -t "${r[2]}" \
-            --export=ALL,M="$M",STEP="$S" scan.sbatch
+        name=cr2_${S}_M$M; [ -n "${TPSCI_FOIS:-}" ] && [ "$S" = scan ] && name=cr2_foi_M$M
+        sbatch -A "$ACCOUNT" -J "$name" --mem="${r[0]}" -c "${r[1]}" -t "${r[2]}" \
+            --export=ALL,M="$M",STEP="$S",TPSCI_FOIS="${TPSCI_FOIS:-}" scan.sbatch
     done
 done

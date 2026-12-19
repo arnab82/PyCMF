@@ -3,11 +3,13 @@
 # threshold (TPSCI var, +PT2), the PDFT J range of every threshold, and PT1-cMF / PT1-cMF-PDFT.
 #
 #   ./status.sh               # Cr2 threshold scan (svp/scan_f100) and the older svp/M<M> runs
+#   ./status.sh foi           # Cr2 scan with fixed thresh_foi (svp/scan_foi*)
 #   ./status.sh cu            # Cu acetate (cu_svp/scan_f100)
 set -u
 WORKDIR=${WORKDIR:-/N/scratch/$USER/cr2_svp}
 case "${1:-cr2}" in
     cu) roots=("$WORKDIR/cu_svp/scan_f100") ;;
+    foi) roots=($(ls -d "$WORKDIR"/svp/scan_foi* 2>/dev/null)) ;;
     *)  roots=("$WORKDIR/svp/scan_f100" "$WORKDIR/svp") ;;
 esac
 command -v squeue >/dev/null && squeue -u "$USER" -o "%.10i %.16j %.3t %.11M %.5C %.6m %R" && echo
