@@ -5,6 +5,8 @@
 #
 #   julia --project=TPSChem -t 4 selected_sweep.jl cmf_ms0.npz outdir [Mmin Mmax]
 #
+# A threshold scan at one M: TPSCI_THRESHS=1e-3,...,1e-7 julia ... selected_sweep.jl cmf_ms0.npz outdir 36 36
+#
 # Output: outdir/M<M>/ as tpsci_m.jl (summary.txt, rdms_tNN.npz); analyze_selected.py does the PDFT.
 infile, outroot = ARGS[1], ARGS[2]
 Mmin = length(ARGS) > 2 ? parse(Int, ARGS[3]) : 1
@@ -19,7 +21,8 @@ ENV["TPSCI_PT2"] = "1"; ENV["TPSCI_PT2_LAST"] = "0"; ENV["TPSCI_RDMS"] = "all"
 for M in Mmin:Mmax
     ENV["TPSCI_M"] = string(M)
     d = joinpath(outroot, "M" * lpad(M, 3, '0'))
-    isfile(joinpath(d, "rdms_t03.npz")) && continue
+    nthr = length(split(ENV["TPSCI_THRESHS"], ","))
+    isfile(joinpath(d, "rdms_t" * lpad(nthr - 1, 2, '0') * ".npz")) && continue
     empty!(ARGS); push!(ARGS, infile, d)
     t = @elapsed include(joinpath(@__DIR__, "..", "cr2_32e38o", "tpsci_m.jl"))
     println("=== M = $M done in $(round(t, digits=1)) s"); flush(stdout)
