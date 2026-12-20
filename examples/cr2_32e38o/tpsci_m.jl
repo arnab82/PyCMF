@@ -103,6 +103,15 @@ end
 
 ci_vector = TPSChem.TPSCIstate(clusters, init_fspace, R=nroots)
 ci_vector = TPSChem.add_spin_focksectors(ci_vector)
+# with few clusters (e.g. two) the start can hold fewer configurations than roots: add the configurations with one
+# cluster in its second state of the reference Fock sector (e.g. the Ms = 0 triplet of a 2-orbital cluster)
+for i in 1:nclus
+    length(ci_vector) >= nroots && break
+    ns = size(cluster_bases[i][init_fspace[i]], 2)
+    ns >= 2 || continue
+    ci_vector[init_fspace][TPSChem.ClusterConfig([j == i ? 2 : 1 for j in 1:nclus])] = zeros(nroots)
+end
+length(ci_vector) >= nroots || error("start has $(length(ci_vector)) configurations for $nroots roots (M too small)")
 TPSChem.eye!(ci_vector)
 eci, v0a = TPSChem.tps_ci_direct(ci_vector, cluster_ops, clustered_ham)
 S2op = TPSChem.extract_S2(clusters)

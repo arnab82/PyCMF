@@ -12,10 +12,13 @@ HA2KCAL = 627.5094740631
 dT, dS = sys.argv[1], sys.argv[2]
 out = sys.argv[3] if len(sys.argv) > 3 else 'xyl_adiabatic.png'
 THR = float(sys.argv[4]) if len(sys.argv) > 4 else 1e-4
-EXP, EXP_ERR = 9.6, 0.2
+# experiment and molecule from the geometry path (diradical_gap.EXP), m-xylylene by default
+EXPS = {'mxyl': ('m-xylylene', 9.6, 0.2), 'obz': ('o-benzyne', -37.5, 0.3), 'mbz': ('m-benzyne', -21.0, 0.3),
+        'pbz': ('p-benzyne', -3.8, 0.5)}
 FUNCS = ['tLDA', 'ftLDA', 'tPBE', 'ftPBE', 'tBLYP', 'ftBLYP', 'trevPBE', 'ftrevPBE', 'tOPBE', 'tM06L', 'tPBE0', 'MC23']
 load = lambda d, f: json.load(open(os.path.join(d, f)))
 eT, eS = load(dT, 'exact.json'), load(dS, 'exact.json')
+NAME, EXP, EXP_ERR = EXPS[os.path.dirname(eT['geom']).split('/')[-1] if os.path.dirname(eT['geom']).split('/')[-1] in EXPS else 'mxyl']
 rows = lambda d: {r['M']: r for r in load(d, 'mscan/sel.json')['rows'] if abs(r['thresh'] - THR) < 1e-3 * THR}
 rT, rS = rows(dT), rows(dS)
 Ms = sorted(set(rT) & set(rS))
@@ -48,7 +51,8 @@ plt.rcParams.update({'font.size': 10, 'axes.edgecolor': INK2, 'axes.labelcolor':
                      'grid.color': GRID, 'grid.linewidth': 0.8, 'axes.axisbelow': True})
 fig, ax = plt.subplots(figsize=(8.5, 5.6))
 ax.axhspan(EXP - EXP_ERR, EXP + EXP_ERR, color='#c8c8c8', alpha=0.6, lw=0)
-ax.text(Ms[-1], EXP + EXP_ERR + 0.05, 'experiment %.1f ± %.1f' % (EXP, EXP_ERR), ha='right', va='bottom', color=INK2, fontsize=9)
+ax.text(Ms[0], EXP - EXP_ERR if EXP < 0 else EXP + EXP_ERR, ' experiment %.1f ± %.1f' % (EXP, EXP_ERR), ha='left',
+        va='top' if EXP < 0 else 'bottom', color=INK2, fontsize=9)
 for name, c, ls in SER:
     ref = ex['CASCI' if name == 'TPSCI' else name]
     ax.plot(Ms, gap[name], ls, marker='o', color=c, ms=4, lw=1.7, label='%s (exact %.2f)' % (name, ref))
@@ -58,9 +62,9 @@ if Ms[-1] / Ms[0] > 20:
 ax.set_xticks(Ms, [str(m) for m in Ms]); ax.minorticks_off(); ax.set_xlabel('M (cluster states per electron-count sector)')
 ax.set_ylabel(r'adiabatic $\Delta E_{ST}$ (kcal/mol)')
 ax.legend(frameon=False, fontsize=8.5, loc='upper center', bbox_to_anchor=(0.5, -0.13), ncol=3)
-ax.set_title('m-xylylene adiabatic singlet–triplet gap, %s, %s orbitals, %s\n'
+ax.set_title(NAME + ' adiabatic singlet–triplet gap, %s, %s orbitals, %s\n'
              'TPSCI / TPSCI-PDFT (thresh_cipsi %.0e) against M; dashed: exact CASCI / CASCI-PDFT in the same orbitals'
-             % ('π (8e,8o) in 3 clusters' if eT.get('space', '').startswith('pi') else '(12e,12o) in 3 clusters',
-                'ooCMF' if eT.get('oocmf') else 'SA-CASSCF', eT['basis'], THR), loc='left', color=INK, fontsize=10)
+             % ({'pi(8e,8o)': 'π (8e,8o) in 3 clusters', 'sigma2+pi6(8e,8o)': 'σ (2e,2o) | π (6e,6o)'}.get(eT.get('space'), '(12e,12o) in 3 clusters'),
+                'SA-ooCMF' if eT.get('sa_oocmf') else 'ooCMF' if eT.get('oocmf') else 'SA-CASSCF', eT['basis'], THR), loc='left', color=INK, fontsize=10)
 fig.tight_layout()
 fig.savefig(out, dpi=200); print('wrote', out)

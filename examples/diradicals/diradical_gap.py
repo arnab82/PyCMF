@@ -1,7 +1,8 @@
 """
 Singlet-triplet gaps of organic diradicals against experiment (negative-ion photoelectron spectroscopy): CASSCF
 geometry of each state, then at each geometry CASSCF, SC-NEVPT2 and MC-PDFT with 12 on-top functionals. The active
-space is the pi system from AVAS (C 2pz, molecule in the xy plane). Adiabatic gap dE_ST = E(S) - E(T) (positive:
+space is the pi system from AVAS (C 2pz, molecule in the xy plane), plus for the benzynes the two sigma radical
+orbitals (bz_common.active_guess). Adiabatic gap dE_ST = E(S) - E(T) (positive:
 triplet ground state); J of H = -2J S_A.S_B is dE_ST / 2. Zero-point energies are not included.
 
     python diradical_gap.py --mol mxyl --out mxyl [--basis cc-pvdz] [--opt-basis cc-pvdz]
@@ -13,10 +14,18 @@ import numpy as np
 from pyscf import gto, scf, mcscf, fci, mrpt, mcpdft, lib
 from pyscf.mcscf import avas
 from pyscf.geomopt.geometric_solver import optimize
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from bz_common import active_guess
 
 HA2CM, HA2KCAL = 219474.6313705, 627.5094740631
 FUNCS = ['tLDA', 'ftLDA', 'tPBE', 'ftPBE', 'tBLYP', 'ftBLYP', 'trevPBE', 'ftrevPBE', 'tOPBE', 'tM06L', 'tPBE0', 'MC23']
-EXP = {'mxyl': (9.6, 0.2, 'm-xylylene, triplet ground state; Wenthold, Kim, Lineberger, JACS 1997')}
+EXP = {'mxyl': (9.6, 0.2, 'm-xylylene, triplet ground state; Wenthold, Kim, Lineberger, JACS 1997'),
+       # singlet ground states (dE_ST < 0); Wenthold, Squires, Lineberger, JACS 120, 5279 (1998)
+       'obz': (-37.5, 0.3, 'o-benzyne, singlet ground state; Wenthold, Squires, Lineberger, JACS 1998'),
+       'mbz': (-21.0, 0.3, 'm-benzyne, singlet ground state; Wenthold, Squires, Lineberger, JACS 1998'),
+       'pbz': (-3.8, 0.5, 'p-benzyne, singlet ground state; Wenthold, Squires, Lineberger, JACS 1998')}
+DEHYDRO = {'obz': (0, 1), 'mbz': (0, 2), 'pbz': (0, 3)}          # ring carbons without H
 
 
 def guess(name):
@@ -37,6 +46,11 @@ def guess(name):
             else:
                 atoms.append(('H', (*(1.40 * u + 1.08 * u), 0)))
         return atoms, 8, 8
+    if name in DEHYDRO:                                         # benzynes: C6H4, sigma radicals + pi = (8e, 8o)
+        ang = np.radians([90, 30, -30, -90, -150, 150])
+        atoms = [('C', (1.39 * np.cos(a), 1.39 * np.sin(a), 0)) for a in ang]
+        atoms += [('H', (2.47 * np.cos(a), 2.47 * np.sin(a), 0)) for i, a in enumerate(ang) if i not in DEHYDRO[name]]
+        return atoms, 8, 8
     raise ValueError(name)
 
 
@@ -45,9 +59,9 @@ def build(atoms, basis, spin):
 
 
 def casscf(mol, ncas, nelecas, spin):
-    """state-specific CASSCF of the lowest state of spin S = spin/2, from AVAS pi orbitals of the triplet ROHF"""
+    """state-specific CASSCF of the lowest state of spin S = spin/2, from active_guess() of the triplet ROHF"""
     mft = scf.ROHF(build(mol.atom, mol.basis, 2)).run(conv_tol=1e-10)
-    _, _, mo = avas.avas(mft, ['C 2pz'], canonicalize=False, verbose=0)
+    mo = active_guess(mft, ncas)
     mfs = mft if spin == 2 else scf.RHF(mol).run(conv_tol=1e-10)
     s = spin // 2
     mc = mcscf.CASSCF(mfs, ncas, (nelecas // 2 + s, nelecas // 2 - s))
