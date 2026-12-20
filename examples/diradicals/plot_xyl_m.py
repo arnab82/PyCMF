@@ -42,9 +42,9 @@ for a in ax:
     a.set_xlabel('M (cluster states per electron-count sector)'); a.set_xticks(Ms)
     a.set_ylabel(r'J (cm$^{-1}$)'); a.legend(frameon=False, fontsize=8.5, loc='upper center', bbox_to_anchor=(0.5, -0.14), ncol=2)
 ax[1].set_ylim(ax[0].get_ylim())
-fig.suptitle('m-xylylene, triplet geometry, %s, (%de, %do) in 3 clusters (CH$_2$–C σ,σ*,p | ring π | CH$_2$–C σ,σ*,p): '
+fig.suptitle('m-xylylene, triplet geometry, %s%s, (%de, %do) in 3 clusters (CH$_2$–C σ,σ*,p | ring π | CH$_2$–C σ,σ*,p): '
              'J = ΔE$_{ST}$/2 against M\nExact: CASCI J = %.0f cm$^{-1}$ (%.2f kcal/mol vertical gap); CASCI-PDFT tPBE %.0f cm$^{-1}$'
-             % (ex['basis'], ex['nelecas'], ex['ncas'], ex['J_casci'], ex['gap_casci_kcal'], ex['J_pdft']['tPBE']),
+             % (ex['basis'], ', ooCMF orbitals' if ex.get('oocmf') else ', SA-CASSCF orbitals', ex['nelecas'], ex['ncas'], ex['J_casci'], ex['gap_casci_kcal'], ex['J_pdft']['tPBE']),
              color=INK, fontsize=11, x=0.01, ha='left')
 fig.tight_layout(rect=(0, 0, 1, 0.93))
 fig.savefig(out, dpi=200); print('wrote', out)

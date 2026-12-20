@@ -31,6 +31,9 @@ p = argparse.ArgumentParser()
 p.add_argument('--geom', required=True)
 p.add_argument('--out', required=True)
 p.add_argument('--basis', default='cc-pvdz')
+p.add_argument('--oocmf', action='store_true', help='optimize all orbitals (core, clusters, virtual) by triplet ooCMF '
+               'before the exact reference and the TPSCI integrals; reads SA-CASSCF orbitals from --sa-from if given')
+p.add_argument('--sa-from', default=None, help='directory with sa_mo.npy / sa_e.npy to reuse')
 args = p.parse_args()
 os.makedirs(args.out, exist_ok=True)
 t0 = time.time()
@@ -104,10 +107,10 @@ def solver(s):
     return sol
 
 
-sa_file = os.path.join(args.out, 'sa_mo.npy')
+sa_file = os.path.join(args.sa_from or args.out, 'sa_mo.npy')
 if os.path.exists(sa_file):
     mo = np.load(sa_file)
-    e_sa = float(np.load(os.path.join(args.out, 'sa_e.npy')))
+    e_sa = float(np.load(os.path.join(args.sa_from or args.out, 'sa_e.npy')))
     print('SA-CASSCF(12,12) orbitals from %s' % sa_file)
 else:
     mc = mcscf.CASSCF(mf, ncas, nelecas)
@@ -152,6 +155,15 @@ cmf.set_Cdoc(Cdoc)
 cmf.set_Cact(Cact, clusters, fspace_hs)
 cmf.set_Cvir(Cvir)
 e_cmf = cmf.cmf_ci()
+e_cmf_ci = e_cmf
+if args.oocmf:
+    # ooCMF for the high-spin (triplet) product state: the orbitals that make the clusters most nearly independent
+    cmf.verbose = 4
+    cmf.chkfile = os.path.join(args.out, 'oocmf_chk.npy')
+    e_cmf = cmf.kernel()
+    assert cmf.converged, 'ooCMF not converged'
+    Cdoc, Cact, Cvir = cmf.Cdoc, cmf.Cact, cmf.Cvir
+    print('cMF-CI in SA-CASSCF cluster orbitals %.8f -> ooCMF %.8f (%.0f s)' % (e_cmf_ci, e_cmf, time.time() - t0), flush=True)
 np.save(os.path.join(args.out, 'cmf_orbitals.npy'), cmf.get_mo_coeffs())
 cmf.export_fermicg(os.path.join(args.out, 'cmf.npz'))
 d = dict(np.load(os.path.join(args.out, 'cmf.npz')))
@@ -164,7 +176,7 @@ ci = mcscf.CASCI(mf, ncas, nelecas)
 ci.canonicalization = False
 h1, ecore = ci.get_h1eff(C)
 h2 = ci.get_h2eff(C)
-res = {'geom': args.geom, 'basis': args.basis, 'ncas': ncas, 'nelecas': nelecas, 'ncore': ncore, 'e_cmf': e_cmf,
+res = {'geom': args.geom, 'basis': args.basis, 'ncas': ncas, 'nelecas': nelecas, 'ncore': ncore, 'e_cmf': e_cmf, 'e_cmf_ci': e_cmf_ci, 'oocmf': args.oocmf,
        'sa_casscf': e_sa, 'casci': {}}
 rdms = {}
 for s in (0, 1):
