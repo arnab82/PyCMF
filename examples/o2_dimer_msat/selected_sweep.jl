@@ -18,7 +18,9 @@ get!(ENV, "TPSCI_NROOTS", "3")
 get!(ENV, "TPSCI_CONV", "1e-9")         # PDFT is linear in the wavefunction error
 get!(ENV, "TPSCI_MAX_MEM_CI", "8")
 ENV["TPSCI_PT2"] = "1"; ENV["TPSCI_PT2_LAST"] = "0"; ENV["TPSCI_RDMS"] = "all"
-for M in Mmin:Mmax
+# MSAT_MLIST="10,25,75": these M instead of Mmin..Mmax
+Ms = haskey(ENV, "MSAT_MLIST") ? parse.(Int, split(ENV["MSAT_MLIST"], ",")) : collect(Mmin:Mmax)
+for M in Ms
     ENV["TPSCI_M"] = string(M)
     d = joinpath(outroot, "M" * lpad(M, 3, '0'))
     nthr = length(split(ENV["TPSCI_THRESHS"], ","))
