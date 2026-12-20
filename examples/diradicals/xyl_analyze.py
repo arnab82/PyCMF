@@ -20,10 +20,11 @@ ex = json.load(open(os.path.join(out, 'exact.json')))
 mol = gto.M(atom=ex['geom'], basis=ex['basis'], spin=2, verbose=0, max_memory=12000)
 mf = scf.ROHF(mol).run(conv_tol=1e-10)
 C = np.load(os.path.join(out, 'cmf_orbitals.npy'))
-nc, na = ex['ncore'], ex['ncas']
+nc, na = int(ex['ncore']), int(ex['ncas'])
 cmf = pycmf.CMF(mf)
 cmf.set_Cdoc(C[:, :nc])
-cmf.set_Cact(C[:, nc:nc + na], [[0, 1, 2], [3, 4, 5, 6, 7, 8], [9, 10, 11]], [(2, 1), (3, 3), (2, 1)])
+cmf.set_Cact(C[:, nc:nc + na], ex.get('clusters', [[0, 1, 2], [3, 4, 5, 6, 7, 8], [9, 10, 11]]),
+             [tuple(f) for f in ex.get('fspace_hs', [(2, 1), (3, 3), (2, 1)])])
 cmf.set_Cvir(C[:, nc + na:])
 jgap = lambda e0, e1: (e0 - e1) / 2 * HA2CM
 

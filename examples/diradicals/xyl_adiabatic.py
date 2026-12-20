@@ -53,11 +53,14 @@ for name, c, ls in SER:
     ref = ex['CASCI' if name == 'TPSCI' else name]
     ax.plot(Ms, gap[name], ls, marker='o', color=c, ms=4, lw=1.7, label='%s (exact %.2f)' % (name, ref))
     ax.axhline(ref, color=c, ls='--', lw=1.0)
-ax.set_xticks(Ms); ax.set_xlabel('M (cluster states per electron-count sector)')
+if Ms[-1] / Ms[0] > 20:
+    ax.set_xscale('log')
+ax.set_xticks(Ms, [str(m) for m in Ms]); ax.minorticks_off(); ax.set_xlabel('M (cluster states per electron-count sector)')
 ax.set_ylabel(r'adiabatic $\Delta E_{ST}$ (kcal/mol)')
 ax.legend(frameon=False, fontsize=8.5, loc='upper center', bbox_to_anchor=(0.5, -0.13), ncol=3)
-ax.set_title('m-xylylene adiabatic singlet–triplet gap, (12e,12o) in 3 clusters, ooCMF orbitals, %s\n'
+ax.set_title('m-xylylene adiabatic singlet–triplet gap, %s, %s orbitals, %s\n'
              'TPSCI / TPSCI-PDFT (thresh_cipsi %.0e) against M; dashed: exact CASCI / CASCI-PDFT in the same orbitals'
-             % (eT['basis'], THR), loc='left', color=INK, fontsize=10)
+             % ('π (8e,8o) in 3 clusters' if eT.get('space', '').startswith('pi') else '(12e,12o) in 3 clusters',
+                'ooCMF' if eT.get('oocmf') else 'SA-CASSCF', eT['basis'], THR), loc='left', color=INK, fontsize=10)
 fig.tight_layout()
 fig.savefig(out, dpi=200); print('wrote', out)
