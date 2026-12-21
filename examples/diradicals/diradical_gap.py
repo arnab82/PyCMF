@@ -24,7 +24,9 @@ EXP = {'mxyl': (9.6, 0.2, 'm-xylylene, triplet ground state; Wenthold, Kim, Line
        # singlet ground states (dE_ST < 0); Wenthold, Squires, Lineberger, JACS 120, 5279 (1998)
        'obz': (-37.5, 0.3, 'o-benzyne, singlet ground state; Wenthold, Squires, Lineberger, JACS 1998'),
        'mbz': (-21.0, 0.3, 'm-benzyne, singlet ground state; Wenthold, Squires, Lineberger, JACS 1998'),
-       'pbz': (-3.8, 0.5, 'p-benzyne, singlet ground state; Wenthold, Squires, Lineberger, JACS 1998')}
+       'pbz': (-3.8, 0.5, 'p-benzyne, singlet ground state; Wenthold, Squires, Lineberger, JACS 1998'),
+       # planar 1A1 singlet above the triplet; value to check against the paper
+       'tmm': (16.1, 0.1, 'trimethylenemethane, triplet ground state; Wenthold, Hu, Squires, Lineberger, Science 1996')}
 DEHYDRO = {'obz': (0, 1), 'mbz': (0, 2), 'pbz': (0, 3),          # ring carbons without H
            'p23': (0, 1), 'p26': (0, 2), 'p25': (0, 3)}             # didehydropyridines (ring index 0 = C2)
 # didehydropyridines C5H3N: ring index of N (N1, next to C2 = ring index 0); 2,3- / 2,6- / 2,5- = the o- / m- / p-
@@ -50,6 +52,24 @@ def guess(name):
             else:
                 atoms.append(('H', (*(1.40 * u + 1.08 * u), 0)))
         return atoms, 8, 8
+    if name == 'tmm':                                           # C(CH2)3, planar D3h start: pi = (4e, 4o)
+        atoms = [('C', (0, 0, 0))]
+        for a in np.radians([90, 210, 330]):
+            u = np.array([np.cos(a), np.sin(a)]); perp = np.array([-u[1], u[0]])
+            atoms.append(('C', (*(1.42 * u), 0)))
+            atoms += [('H', (*(1.42 * u + 1.08 * (0.5 * u + sg * 0.866 * perp)), 0)) for sg in (1, -1)]
+        return atoms, 4, 4
+    if name == 'tme':                                           # (CH2)2C-C(CH2)2, planar D2h start: pi = (6e, 6o)
+        atoms = []
+        for sx in (1, -1):
+            c = np.array([0.74 * sx, 0.0])
+            atoms.append(('C', (*c, 0)))
+            for a in (np.radians(60), np.radians(-60)):
+                u = np.array([sx * np.cos(a), np.sin(a)]); perp = np.array([-u[1], u[0]])
+                t = c + 1.42 * u
+                atoms.append(('C', (*t, 0)))
+                atoms += [('H', (*(t + 1.08 * (0.5 * u + sg * 0.866 * perp)), 0)) for sg in (1, -1)]
+        return atoms, 6, 6
     if name in DEHYDRO:                                         # benzynes: C6H4, sigma radicals + pi = (8e, 8o)
         ang = np.radians([90, 30, -30, -90, -150, 150])
         n = AZA.get(name)

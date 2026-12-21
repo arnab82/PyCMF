@@ -17,8 +17,8 @@ import matplotlib.pyplot as plt
 HA2KCAL = 627.5094740631
 THR, TOL = 1e-5, 0.5
 FUNCS = ['tLDA', 'ftLDA', 'tPBE', 'ftPBE', 'tBLYP', 'ftBLYP', 'trevPBE', 'ftrevPBE', 'tOPBE', 'tM06L', 'tPBE0', 'MC23']
-PARTS = ('together', 'split', 'halves')
-PLABEL = {'together': 'pair in one cluster', 'split': 'pair split, exact clusters', 'halves': 'pair in truncated halves'}
+PARTS = ('together', 'split', 'radicals', 'halves')
+PLABEL = {'radicals': 'radical centres exact (1-orbital clusters)', 'together': 'pair in one cluster', 'split': 'pair split, exact clusters', 'halves': 'pair in truncated halves'}
 # molecule: {partition: (T dir, S dir)}
 SETS = {'m-xylylene': {'together': ('mxyl/tog_T', 'mxyl/tog_S'), 'split': ('mxyl/pi_T_oo', 'mxyl/pi_S_oo')}}
 for k, m in (('o-benzyne', 'obz'), ('m-benzyne', 'mbz'), ('p-benzyne', 'pbz')):
@@ -28,6 +28,9 @@ for k, m in (('2,3-pyridyne', 'p23'), ('2,6-pyridyne', 'p26'), ('2,5-pyridyne', 
 for k, m in (('m-xylylene', 'mxyl'), ('o-benzyne', 'obz'), ('m-benzyne', 'mbz'), ('p-benzyne', 'pbz'),
              ('2,3-pyridyne', 'p23'), ('2,6-pyridyne', 'p26'), ('2,5-pyridyne', 'p25')):
     SETS[k]['halves'] = (m + '/halves_T', m + '/halves_S')
+# delocalized pi diradicals (dl_cluster.py): sigma/sigma* + central pz in one core cluster, each CH2 pz its own cluster
+SETS['TMM'] = {'radicals': ('tmm/cl_T', 'tmm/cl_S')}
+SETS['TME (planar)'] = {'radicals': ('tme/cl_T', 'tme/cl_S'), 'halves': ('tme/halves_T', 'tme/halves_S')}
 done = lambda d: os.path.exists(os.path.join(d, 'mscan/sel.json'))
 SETS = {k: {p: v for p, v in ps.items() if done(v[0]) and done(v[1])} for k, ps in SETS.items()}
 SETS = {k: ps for k, ps in SETS.items() if ps}
@@ -75,11 +78,12 @@ INK, INK2, GRID, MUTED, ACC = '#191919', '#666666', '#e6e6e6', '#9a9a9a', '#257d
 plt.rcParams.update({'font.size': 10, 'axes.edgecolor': INK2, 'axes.labelcolor': INK, 'xtick.color': INK2,
                      'ytick.color': INK2, 'axes.spines.top': False, 'axes.spines.right': False, 'axes.grid': True,
                      'grid.color': GRID, 'grid.linewidth': 0.8, 'axes.axisbelow': True})
-ROWS = ('together', 'halves')                    # split is identical to together (table and json only)
+ROWS = ('together', 'halves')                    # split is identical to together (table and json only); the top
+TOP = lambda r: 'together' if 'together' in r else 'radicals'   # row shows 'radicals' for TMM and TME
 nc = len(res)
 fig, ax = plt.subplots(2, nc, figsize=(3.4 * nc, 7.2), sharex=True, sharey=True, squeeze=False)
 for j, (mol, r) in enumerate(res.items()):
-    for i, part in enumerate(ROWS):
+    for i, part in enumerate((TOP(r), 'halves')):
         a = ax[i, j]
         if part not in r:
             a.text(0.5, 0.5, 'not run', transform=a.transAxes, ha='center', color=INK2); continue
@@ -98,8 +102,9 @@ for j, (mol, r) in enumerate(res.items()):
 h, l = ax[0, 0].get_legend_handles_labels()
 fig.legend(h + [plt.Line2D([], [], color=INK2, ls='--', lw=0.9)], l + ['0.5 kcal/mol'], loc='lower center', ncol=3,
            frameon=False, bbox_to_anchor=(0.5, 0.0))
-fig.suptitle('The radical pair in one exactly solved cluster (top) or in two 4-orbital halves that M truncates (bottom); '
-             'same orbitals, active space and exact reference in each column; adiabatic gap, thresh_cipsi %.0e' % THR,
+fig.suptitle('Top: the radical pair (benzynes, pyridynes) or each radical centre (xylylene, TMM, TME) in exactly solved '
+             'clusters; bottom: in clusters that M truncates (4-orbital halves; 7-orbital allyl halves for TME)\n'
+             'Same orbitals, active space and exact reference in each column; adiabatic gap, thresh_cipsi %.0e' % THR,
              x=0.01, ha='left', color=INK, fontsize=11)
 fig.tight_layout(rect=(0, 0.04, 1, 0.95))
 fig.savefig(out, dpi=200); print('wrote', out)

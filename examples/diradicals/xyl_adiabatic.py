@@ -15,7 +15,8 @@ THR = float(sys.argv[4]) if len(sys.argv) > 4 else 1e-4
 # experiment and molecule from the geometry path (diradical_gap.EXP), m-xylylene by default
 EXPS = {'mxyl': ('m-xylylene', 9.6, 0.2), 'obz': ('o-benzyne', -37.5, 0.3), 'mbz': ('m-benzyne', -21.0, 0.3),
         'pbz': ('p-benzyne', -3.8, 0.5), 'p23': ('2,3-didehydropyridine', None, None),
-        'p26': ('2,6-didehydropyridine', None, None), 'p25': ('2,5-didehydropyridine', None, None)}
+        'p26': ('2,6-didehydropyridine', None, None), 'p25': ('2,5-didehydropyridine', None, None),
+        'tmm': ('trimethylenemethane', 16.1, 0.1), 'tme': ('tetramethyleneethane (planar)', None, None)}
 FUNCS = ['tLDA', 'ftLDA', 'tPBE', 'ftPBE', 'tBLYP', 'ftBLYP', 'trevPBE', 'ftrevPBE', 'tOPBE', 'tM06L', 'tPBE0', 'MC23']
 load = lambda d, f: json.load(open(os.path.join(d, f)))
 eT, eS = load(dT, 'exact.json'), load(dS, 'exact.json')
