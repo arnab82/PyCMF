@@ -82,7 +82,7 @@ e_cmf = e_cmf_ci = cmf.cmf_ci()
 if args.oocmf:
     cmf.verbose = 4
     if args.sa:
-        cmf.state_average_([fspace_hs, [(1, 1), (3, 3)]], [0.5, 0.5])
+        cmf.state_average_([fspace_hs, [(1, 1), (3, 3)]], [0.5, 0.5], ss=[[2, None], [0, None]])
     e_cmf = cmf.kernel()
     assert cmf.converged, 'ooCMF not converged'
     Cdoc, Cact, Cvir = cmf.Cdoc, cmf.Cact, cmf.Cvir

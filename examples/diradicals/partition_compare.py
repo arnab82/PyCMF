@@ -23,8 +23,14 @@ PLABEL = {'together': 'pair in one cluster', 'split': 'pair split, exact cluster
 SETS = {'m-xylylene': {'together': ('mxyl/tog_T', 'mxyl/tog_S'), 'split': ('mxyl/pi_T_oo', 'mxyl/pi_S_oo')}}
 for k, m in (('o-benzyne', 'obz'), ('m-benzyne', 'mbz'), ('p-benzyne', 'pbz')):
     SETS[k] = {'together': (m + '/cl_T_sa', m + '/cl_S_sa'), 'split': (m + '/split_T', m + '/split_S')}
-for k, m in (('m-xylylene', 'mxyl'), ('o-benzyne', 'obz'), ('m-benzyne', 'mbz'), ('p-benzyne', 'pbz')):
+for k, m in (('2,3-pyridyne', 'p23'), ('2,6-pyridyne', 'p26'), ('2,5-pyridyne', 'p25')):  # didehydropyridines
+    SETS[k] = {'together': (m + '/cl_T_sa', m + '/cl_S_sa')}                  # split = together, not rerun
+for k, m in (('m-xylylene', 'mxyl'), ('o-benzyne', 'obz'), ('m-benzyne', 'mbz'), ('p-benzyne', 'pbz'),
+             ('2,3-pyridyne', 'p23'), ('2,6-pyridyne', 'p26'), ('2,5-pyridyne', 'p25')):
     SETS[k]['halves'] = (m + '/halves_T', m + '/halves_S')
+done = lambda d: os.path.exists(os.path.join(d, 'mscan/sel.json'))
+SETS = {k: {p: v for p, v in ps.items() if done(v[0]) and done(v[1])} for k, ps in SETS.items()}
+SETS = {k: ps for k, ps in SETS.items() if ps}
 load = lambda d, f: json.load(open(os.path.join(d, f)))
 
 
@@ -57,7 +63,7 @@ print('M at which |error| stays <= %.1f kcal/mol (thresh_cipsi %.0e); errors at 
 print('%-11s %-9s %6s %6s %6s %6s   %-24s %-24s' % ('molecule', 'partition', 'TPSCI', 'tPBE', 'tPBE0', 'MC23',
                                                   'TPSCI err', 'tPBE err'))
 for mol, r in res.items():
-    for part in PARTS:
+    for part in [q for q in PARTS if q in r]:
         p = r[part]; Ms = p['M']
         at = lambda f: '/'.join('%.2f' % p['err'][f][Ms.index(m)] if m in Ms else '-' for m in (2, 10, 100))
         print('%-11s %-9s %6s %6s %6s %6s   %-24s %-24s' % (mol, part, *(fmt(p['M_tol'][f]) for f in ('TPSCI', 'tPBE', 'tPBE0', 'MC23')),
@@ -69,27 +75,31 @@ INK, INK2, GRID, MUTED, ACC = '#191919', '#666666', '#e6e6e6', '#9a9a9a', '#257d
 plt.rcParams.update({'font.size': 10, 'axes.edgecolor': INK2, 'axes.labelcolor': INK, 'xtick.color': INK2,
                      'ytick.color': INK2, 'axes.spines.top': False, 'axes.spines.right': False, 'axes.grid': True,
                      'grid.color': GRID, 'grid.linewidth': 0.8, 'axes.axisbelow': True})
-fig, ax = plt.subplots(3, 4, figsize=(16, 10.5), sharex=True, sharey=True)
+ROWS = ('together', 'halves')                    # split is identical to together (table and json only)
+nc = len(res)
+fig, ax = plt.subplots(2, nc, figsize=(3.4 * nc, 7.2), sharex=True, sharey=True, squeeze=False)
 for j, (mol, r) in enumerate(res.items()):
-    for i, part in enumerate(PARTS):
-        a, p = ax[i, j], r[part]
+    for i, part in enumerate(ROWS):
+        a = ax[i, j]
+        if part not in r:
+            a.text(0.5, 0.5, 'not run', transform=a.transAxes, ha='center', color=INK2); continue
+        p = r[part]
         a.plot(p['M'], np.maximum(p['err']['TPSCI'], 1e-2), '-o', color=MUTED, ms=3.5, lw=1.8, label='TPSCI')
         a.plot(p['M'], np.maximum(p['err']['tPBE'], 1e-2), '-o', color=ACC, ms=3.5, lw=2.0, label='TPSCI-PDFT tPBE')
         a.axhline(TOL, color=INK2, ls='--', lw=0.9)
-        a.set_xscale('log'); a.set_yscale('log'); a.set_ylim(8e-3, 20)
+        a.set_xscale('log'); a.set_yscale('log'); a.set_ylim(8e-3, 100)
         a.set_xticks([2, 5, 10, 20, 50, 100], ['2', '5', '10', '20', '50', '100']); a.minorticks_off()
-        a.set_title('%s, %s\nM$_{0.5}$: TPSCI %s, tPBE %s' % (mol, PLABEL[part],
+        a.set_title('%s\n%s\nM$_{0.5}$: TPSCI %s, tPBE %s' % (mol, PLABEL[part],
                     *(p['M_tol'][f] or '>100' for f in ('TPSCI', 'tPBE'))), loc='left', fontsize=9.5, color=INK)
         if j == 0:
             a.set_ylabel('|gap − exact| (kcal/mol)')
-        if i == len(PARTS) - 1:
+        if i == 1:
             a.set_xlabel('M')
 h, l = ax[0, 0].get_legend_handles_labels()
 fig.legend(h + [plt.Line2D([], [], color=INK2, ls='--', lw=0.9)], l + ['0.5 kcal/mol'], loc='lower center', ncol=3,
            frameon=False, bbox_to_anchor=(0.5, 0.0))
-fig.suptitle('Partition controls: the radical pair in one exact cluster (top), split over two exact clusters (middle), '
-             'or in two truncated 4-orbital halves (bottom)\nsame orbitals, active space and exact reference in each '
-             'column; adiabatic gap, thresh_cipsi %.0e' % THR,
+fig.suptitle('The radical pair in one exactly solved cluster (top) or in two 4-orbital halves that M truncates (bottom); '
+             'same orbitals, active space and exact reference in each column; adiabatic gap, thresh_cipsi %.0e' % THR,
              x=0.01, ha='left', color=INK, fontsize=11)
-fig.tight_layout(rect=(0, 0.035, 1, 0.94))
+fig.tight_layout(rect=(0, 0.04, 1, 0.95))
 fig.savefig(out, dpi=200); print('wrote', out)

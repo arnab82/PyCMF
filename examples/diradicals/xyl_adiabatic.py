@@ -14,7 +14,8 @@ out = sys.argv[3] if len(sys.argv) > 3 else 'xyl_adiabatic.png'
 THR = float(sys.argv[4]) if len(sys.argv) > 4 else 1e-4
 # experiment and molecule from the geometry path (diradical_gap.EXP), m-xylylene by default
 EXPS = {'mxyl': ('m-xylylene', 9.6, 0.2), 'obz': ('o-benzyne', -37.5, 0.3), 'mbz': ('m-benzyne', -21.0, 0.3),
-        'pbz': ('p-benzyne', -3.8, 0.5)}
+        'pbz': ('p-benzyne', -3.8, 0.5), 'p23': ('2,3-didehydropyridine', None, None),
+        'p26': ('2,6-didehydropyridine', None, None), 'p25': ('2,5-didehydropyridine', None, None)}
 FUNCS = ['tLDA', 'ftLDA', 'tPBE', 'ftPBE', 'tBLYP', 'ftBLYP', 'trevPBE', 'ftrevPBE', 'tOPBE', 'tM06L', 'tPBE0', 'MC23']
 load = lambda d, f: json.load(open(os.path.join(d, f)))
 eT, eS = load(dT, 'exact.json'), load(dS, 'exact.json')
@@ -34,7 +35,7 @@ for M in Ms:
     for f in FUNCS:
         gap[f].append((dict(s['E_pdft'])[f][0] - dict(t['E_pdft'])[f][1]) * HA2KCAL)
 
-print('adiabatic dE_ST (kcal/mol), thresh_cipsi %.0e; exp %.1f +- %.1f' % (THR, EXP, EXP_ERR))
+print('adiabatic dE_ST (kcal/mol), thresh_cipsi %.0e; exp %s' % (THR, '%.1f +- %.1f' % (EXP, EXP_ERR) if EXP is not None else 'none'))
 print('%-10s' % 'M' + ''.join('%8d' % M for M in Ms) + '   exact')
 print('%-10s' % 'TPSCI' + ''.join('%8.2f' % g for g in gap['TPSCI']) + '%8.2f' % ex['CASCI'])
 print('%-10s' % '+PT2' + ''.join('%8.2f' % g for g in gap['TPSCI+PT2']) + '%8.2f' % ex['CASCI'])
@@ -50,9 +51,10 @@ plt.rcParams.update({'font.size': 10, 'axes.edgecolor': INK2, 'axes.labelcolor':
                      'ytick.color': INK2, 'axes.spines.top': False, 'axes.spines.right': False, 'axes.grid': True,
                      'grid.color': GRID, 'grid.linewidth': 0.8, 'axes.axisbelow': True})
 fig, ax = plt.subplots(figsize=(8.5, 5.6))
-ax.axhspan(EXP - EXP_ERR, EXP + EXP_ERR, color='#c8c8c8', alpha=0.6, lw=0)
-ax.text(Ms[0], EXP - EXP_ERR if EXP < 0 else EXP + EXP_ERR, ' experiment %.1f ± %.1f' % (EXP, EXP_ERR), ha='left',
-        va='top' if EXP < 0 else 'bottom', color=INK2, fontsize=9)
+if EXP is not None:
+    ax.axhspan(EXP - EXP_ERR, EXP + EXP_ERR, color='#c8c8c8', alpha=0.6, lw=0)
+    ax.text(Ms[0], EXP - EXP_ERR if EXP < 0 else EXP + EXP_ERR, ' experiment %.1f ± %.1f' % (EXP, EXP_ERR), ha='left',
+            va='top' if EXP < 0 else 'bottom', color=INK2, fontsize=9)
 for name, c, ls in SER:
     ref = ex['CASCI' if name == 'TPSCI' else name]
     ax.plot(Ms, gap[name], ls, marker='o', color=c, ms=4, lw=1.7, label='%s (exact %.2f)' % (name, ref))

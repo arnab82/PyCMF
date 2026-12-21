@@ -86,6 +86,7 @@ class CMF(lib.StreamObject):
         self.sa_states = None
         self.e_states = None
         self._state = 0
+        self.cluster_ss = None      # target <S^2> of each cluster state (None: the lowest root of the sector)
         self._ao_clusters = None    # arguments of set_clusters_from_ao, to rebuild the clusters at a new geometry
 
     def set_Cfrz(self, C:np.ndarray):
@@ -137,13 +138,14 @@ class CMF(lib.StreamObject):
         self.cluster_2rdm = [None for i in clusters]   # spin free 2RDM of each cluster
         self.ci = [None for i in clusters]
         self.roots = [1 for i in clusters]
+        self.cluster_ss = None
         self.sa_weights = None
         self.sa_states = None
         self.e_states = None
         self._state = 0
         self._ao_clusters = None
 
-    def state_average_(self, fspaces:list[list[tuple[int,int]]], weights=None):
+    def state_average_(self, fspaces:list[list[tuple[int,int]]], weights=None, ss=None):
         """Optimize the orbitals for the weighted average energy of several product states.
 
         Each state has its own cluster states, set by its `fspace`, and all states share the orbitals.
@@ -158,6 +160,10 @@ class CMF(lib.StreamObject):
             For each state, a list of tuples indicating how many alpha and beta electrons are in each cluster
         weights : list
             Weight of each state, equal weights by default
+        ss : list
+            For each state, the target <S^2> of each cluster state (None for a cluster: the lowest root of its
+            sector), e.g. `[[2, None], [0, None]]` for the triplet and singlet of a 2-electron cluster: in the
+            Ms = 0 sector (1,1) the lowest root is otherwise the Ms = 0 triplet whenever the triplet is lower
         """
         nelec = [sum(na+nb for na, nb in f) for f in fspaces]
         assert all(len(f) == len(self.clusters) for f in fspaces)
@@ -169,7 +175,8 @@ class CMF(lib.StreamObject):
                                ci=[None for i in self.clusters],
                                cluster_1rdm=None,
                                cluster_2rdm=[None for i in self.clusters],
-                               cluster_energies=[0.0 for i in self.clusters]) for f in fspaces]
+                               cluster_energies=[0.0 for i in self.clusters],
+                               cluster_ss=None if ss is None else list(ss[k])) for k, f in enumerate(fspaces)]
         self.e_states = [None for f in fspaces]
         self._state = 0
         for key, val in self.sa_states[0].items():
@@ -606,6 +613,8 @@ class CMF(lib.StreamObject):
         norb = h1.shape[0]
         nelec = tuple(self.fspace[i])
         solver = fci.direct_spin1.FCISolver(self.mol)
+        if self.cluster_ss is not None and self.cluster_ss[i] is not None:
+            solver = fci.addons.fix_spin_(solver, ss=self.cluster_ss[i], shift=0.5)
         solver.conv_tol = self.ci_conv_tol
         solver.max_cycle = self.ci_max_cycle
         ci0 = self.ci[i]

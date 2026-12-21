@@ -25,7 +25,11 @@ EXP = {'mxyl': (9.6, 0.2, 'm-xylylene, triplet ground state; Wenthold, Kim, Line
        'obz': (-37.5, 0.3, 'o-benzyne, singlet ground state; Wenthold, Squires, Lineberger, JACS 1998'),
        'mbz': (-21.0, 0.3, 'm-benzyne, singlet ground state; Wenthold, Squires, Lineberger, JACS 1998'),
        'pbz': (-3.8, 0.5, 'p-benzyne, singlet ground state; Wenthold, Squires, Lineberger, JACS 1998')}
-DEHYDRO = {'obz': (0, 1), 'mbz': (0, 2), 'pbz': (0, 3)}          # ring carbons without H
+DEHYDRO = {'obz': (0, 1), 'mbz': (0, 2), 'pbz': (0, 3),          # ring carbons without H
+           'p23': (0, 1), 'p26': (0, 2), 'p25': (0, 3)}             # didehydropyridines (ring index 0 = C2)
+# didehydropyridines C5H3N: ring index of N (N1, next to C2 = ring index 0); 2,3- / 2,6- / 2,5- = the o- / m- / p-
+# benzyne analogues; same (8e, 8o) space, the N lone pair is an in-plane doubly occupied (core) orbital
+AZA = {'p23': 5, 'p26': 1, 'p25': 5}
 
 
 def guess(name):
@@ -48,8 +52,10 @@ def guess(name):
         return atoms, 8, 8
     if name in DEHYDRO:                                         # benzynes: C6H4, sigma radicals + pi = (8e, 8o)
         ang = np.radians([90, 30, -30, -90, -150, 150])
-        atoms = [('C', (1.39 * np.cos(a), 1.39 * np.sin(a), 0)) for a in ang]
-        atoms += [('H', (2.47 * np.cos(a), 2.47 * np.sin(a), 0)) for i, a in enumerate(ang) if i not in DEHYDRO[name]]
+        n = AZA.get(name)
+        atoms = [('N' if i == n else 'C', (1.39 * np.cos(a), 1.39 * np.sin(a), 0)) for i, a in enumerate(ang)]
+        atoms += [('H', (2.47 * np.cos(a), 2.47 * np.sin(a), 0)) for i, a in enumerate(ang)
+                  if i not in DEHYDRO[name] and i != n]
         return atoms, 8, 8
     raise ValueError(name)
 
