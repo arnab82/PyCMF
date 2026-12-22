@@ -11,7 +11,9 @@
 #
 # Settings (environment variables): TPSPT1_M (50), TPSPT1_DELTA (3, as tpsci_m.jl), TPSPT1_THRESH_FOI (1e-5),
 # TPSPT1_NBODY (4), TPSPT1_NROOTS (4), TPSPT1_SHIFT (0, level shift of the denominators), TPSPT1_BASES (cluster_bases.jld2
-# of a tpsci_m.jl run with the same M and delta: reused instead of rediagonalizing the clusters).
+# of a tpsci_m.jl or tpsci_excited.jl run with the same M and delta: reused instead of rediagonalizing the clusters),
+# TPSPT1_NEXC (0; > 0: excited states, reference space = spin-coupled sectors x products of the lowest NEXC states of
+# the metal clusters, e.g. the ligand-field states of Cr), TPSPT1_MS (2M_S; default 0 or 1/2).
 #
 # Output in the directory (second argument): rdms_pt1.npz with energies (R,) = E(reference) + h0, e2a (R,) = E2,
 # s2 (R,) of psi0 + psi1, dm1 (n, n, R), dm2 (n, n, n, n, R) spin-free of the normalized psi0 + psi1,
@@ -38,13 +40,30 @@ thresh_foi = parse(Float64, get(ENV, "TPSPT1_THRESH_FOI", "1e-5"))
 nbody = parse(Int, get(ENV, "TPSPT1_NBODY", "4"))
 nroots = parse(Int, get(ENV, "TPSPT1_NROOTS", "4"))
 shift = parse(Float64, get(ENV, "TPSPT1_SHIFT", "0.0"))
+nexc = parse(Int, get(ENV, "TPSPT1_NEXC", "0"))      # > 0: excited states (ligand-field model space, see below)
+ms2_env = get(ENV, "TPSPT1_MS", "")
 const CM = 219474.6313705
 
 d = npzread(infile)
 ints = InCoreInts(first(d["h0"]), d["h1"], d["h2"])
 nclus = maximum(d["cluster_index"])
 clusters = [MOCluster(i, findall(==(i), d["cluster_index"])) for i in 1:nclus]
-init_fspace = FockConfig([Tuple(d["fspace"][i, :]) for i in 1:nclus])
+fs = [Tuple(d["fspace"][i, :]) for i in 1:nclus]
+metals = [i for i in 1:nclus if fs[i][1] != fs[i][2]]
+# total M_S: TPSPT1_MS (2M_S), default the lowest (0 or 1/2), by spin flips on the metal clusters (as tpsci_excited.jl)
+ms2 = isempty(ms2_env) ? mod(sum(f[1] - f[2] for f in fs), 2) : parse(Int, ms2_env)
+let cur = sum(f[1] - f[2] for f in fs)
+    while cur != ms2
+        if cur > ms2
+            k = argmax([i in metals ? fs[i][1] - fs[i][2] : typemin(Int) for i in 1:nclus])
+            fs[k] = (fs[k][1] - 1, fs[k][2] + 1); cur -= 2
+        else
+            k = argmax([i in metals ? fs[i][2] - fs[i][1] : typemin(Int) for i in 1:nclus])
+            fs[k] = (fs[k][1] + 1, fs[k][2] - 1); cur += 2
+        end
+    end
+end
+init_fspace = FockConfig(fs)
 d1 = RDM1(d["rdm1a"], d["rdm1b"])
 n = n_orb(ints)
 nel = sum(sum(f) for f in init_fspace.config)
@@ -92,6 +111,18 @@ else
 # reference space and psi0
 ref = TPSChem.TPSCIstate(clusters, init_fspace, R=nroots)
 ref = TPSChem.add_spin_focksectors(ref)
+if nexc > 0
+    # ligand-field model space: in each spin-coupled sector (bridges in their reference sector) the products of the
+    # lowest nexc states of the metal clusters; psi0 = the lowest roots there, psi1 of each root as below
+    for fock in collect(keys(ref.data))
+        all(fock[k] == init_fspace[k] for k in 1:nclus if !(k in metals)) || continue
+        for idx in Iterators.product([1:min(nexc, size(cluster_bases[m].basis[fock[m]], 2)) for m in metals]...)
+            conf = ones(Int, nclus)
+            conf[metals] .= collect(idx)
+            ref.data[fock][TPSChem.ClusterConfig(conf)] = zeros(MVector{nroots,Float64})
+        end
+    end
+end
 TPSChem.eye!(ref)
 e_ref, psi0 = TPSChem.tps_ci_direct(ref, cluster_ops, clustered_ham)
 S2op = TPSChem.extract_S2(clusters)

@@ -25,6 +25,8 @@ p.add_argument("somf")
 p.add_argument("--pt2", default="")
 p.add_argument("--drop-3p", action="store_true")
 p.add_argument("--p3-orbitals", default="", help="comma-separated active orbital indices treated as Cr 3p")
+p.add_argument("--energies", default="", help="json with per-root energies (tpsci_pdft.py --all-roots) for the diagonal")
+p.add_argument("--key", default="", help="key in --energies, e.g. e_pdft_tPBE (energies of every root, same order)")
 p.add_argument("--s2mat", default="", help="npz with s2mat (tpsci_s2_matrix.jl) when the densities file lacks it")
 p.add_argument("--no-purify", action="store_true", help="use the TPSCI roots as they are")
 p.add_argument("--out", default="")
@@ -73,6 +75,10 @@ s2 = t["s2"]
 e = t["e"].copy()
 if a.pt2:
     e = e + np.load(a.pt2)["e2a"]
+if a.energies:
+    import json as _json
+    e = np.array(_json.load(open(a.energies))[a.key], dtype=float)
+    assert len(e) == len(s2), "--energies: one energy per root"
 s2mat = t["s2mat"] if "s2mat" in t.files else (np.load(a.s2mat)["s2mat"] if a.s2mat else None)
 if s2mat is not None and not a.no_purify:
     spins, e, dsf, tz, x, leak, W = purify(t, s2mat, e)
@@ -91,6 +97,7 @@ print("spin-free (cm-1):", np.round((e - e.min()) * CM, 3).tolist())
 eso = (res["e"] - res["e"][0]) * CM
 print("SO levels (cm-1):", np.round(eso, 4).tolist())
 out = dict(spins=spins.tolist(), e_sf_cm=((e - e.min()) * CM).tolist(), e_so_cm=eso.tolist(), pt2=bool(a.pt2),
+           diagonal=(a.key or ("TPSCI+PT2" if a.pt2 else "TPSCI")),
            drop_3p=a.drop_3p, multiplets={})
 for i in np.argsort(e):
     S = spins[i]
