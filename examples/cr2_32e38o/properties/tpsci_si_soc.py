@@ -76,9 +76,27 @@ e = t["e"].copy()
 if a.pt2:
     e = e + np.load(a.pt2)["e2a"]
 if a.energies:
+    # roots of another method (PT1-cMF, ...) are paired with the TPSCI roots by spin and by energy rank within each
+    # spin, each ranked by its own reference energies (e_tpsci of the json: for TPSCI-PDFT the same roots, identity)
     import json as _json
-    e = np.array(_json.load(open(a.energies))[a.key], dtype=float)
-    assert len(e) == len(s2), "--energies: one energy per root"
+    ej = _json.load(open(a.energies))
+    vals = np.array(ej[a.key], dtype=float)
+    if "s2" in ej and "e_tpsci" in ej:
+        sj = np.round(2 * spin_of(np.array(ej["s2"]))) / 2
+        st = np.round(2 * spin_of(s2)) / 2
+        rj, rt = np.array(ej["e_tpsci"]), e
+        enew = np.full(len(e), np.nan)
+        for sv in np.unique(st):
+            it = [i for i in np.argsort(rt) if st[i] == sv]
+            ij = [i for i in np.argsort(rj) if sj[i] == sv]
+            if len(ij) < len(it):
+                raise SystemExit(f"--energies: {len(ij)} roots of S = {sv} for {len(it)} TPSCI roots")
+            for x, y in zip(it, ij):
+                enew[x] = vals[y]
+        e = enew
+    else:
+        assert len(vals) == len(s2), "--energies: one energy per root"
+        e = vals
 s2mat = t["s2mat"] if "s2mat" in t.files else (np.load(a.s2mat)["s2mat"] if a.s2mat else None)
 if s2mat is not None and not a.no_purify:
     spins, e, dsf, tz, x, leak, W = purify(t, s2mat, e)
