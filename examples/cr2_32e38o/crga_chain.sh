@@ -1,16 +1,16 @@
 #!/bin/bash
 # Single-ion D of Cr from the Cr-Ga fragment with every diagonal of the study (properties README): after
 # make_integrals.py --fragment crga --out crga_svp. Steps are skipped when their output exists (resumable).
-#   TPSCHEM=/path/to/TPSChem.jl ./crga_chain.sh            # M = 25 per M_s sector, 18 roots
+#   TPSCHEM=/path/to/TPSChem.jl ./crga_chain.sh            # M = 25 per M_s sector (10 for spins above ref + 1/2), 18 roots
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd); cd "$here"
 : "${TPSCHEM:?set TPSCHEM}"
-M=${M:-25}; NROOTS=${NROOTS:-18}; NEXC=${NEXC:-10}
+M=${M:-25}; M_HI=${M_HI:-10}; NROOTS=${NROOTS:-18}; NEXC=${NEXC:-10}
 D=crga_svp; X=$D/EXC_M${M}_R${NROOTS}; P=$D/PT1_M${M}_R${NROOTS}
 jl() { JULIA_PKG_SERVER="" julia --heap-size-hint=${HEAP:-12G} --project="$TPSCHEM" -t ${THREADS:-4} "$@"; }
 [ -f $D/cmf_25e28o.npz ] || { echo "integrals missing: make_integrals.py --fragment crga --out $D"; exit 1; }
 mkdir -p $X $P
-[ -f $X/rdms_t00.npz ] || TPSCI_M=$M TPSCI_M_HI=$M TPSCI_NROOTS=$NROOTS TPSCI_NEXC=$NEXC TPSCI_PT2=1 TPSCI_RDMS=1 \
+[ -f $X/rdms_t00.npz ] || TPSCI_M=$M TPSCI_M_HI=$M_HI TPSCI_NROOTS=$NROOTS TPSCI_NEXC=$NEXC TPSCI_PT2=1 TPSCI_RDMS=1 \
     jl tpsci_excited.jl $D/cmf_25e28o.npz $X >> $X/tpsci.log 2>&1 || { echo "TPSCI failed ($X/tpsci.log)"; exit 1; }
 cat $X/summary.txt
 [ -f $X/soc_dens_t00.npz ] || jl ../properties/tpsci_soc/tpsci_soc_densities.jl $D/cmf_25e28o.npz $X/tpsci_t00.jld2 \
