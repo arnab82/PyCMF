@@ -37,6 +37,12 @@ p.add_argument('--rohf-chk', default=None, help='ROHF checkpoint to reuse (defau
 p.add_argument('--guess-chk', default=None,
                help='ROHF checkpoint in another basis (e.g. svp/rohf.chk) whose density, projected, starts this ROHF')
 p.add_argument('--conv-tol-grad', type=float, default=1e-5)
+p.add_argument('--conv-tol', type=float, default=1e-7,
+               help='energy change of the ooCMF stop test (Eh): pycmf needs it together with the gradient; its default 1e-10 '
+                    'is not reached in the slow Newton tail (dE ~ 1e-8 per iteration at |g| ~ 1e-4)')
+p.add_argument('--freeze-cr-core', action='store_true',
+               help='keep the Cr 1s-3p (9 orbitals per Cr) frozen in the ooCMF: without it the optimization rotates two of '
+                    'the three Cr 3p into the Cr clusters, which breaks the trigonal symmetry of the clusters')
 p.add_argument('--max-memory', type=int, default=12000, help='MB')
 p.add_argument('--threads', type=int, default=None)
 args = p.parse_args()
@@ -91,8 +97,24 @@ else:
     fspace = [(5, 2), (2, 5), (3, 3), (3, 3), (3, 3)]
 cmf = pycmf.CMF(mf)
 cmf.set_clusters_from_ao(labels, fspace, guess='spade')
+if args.freeze_cr_core:
+    # doubly occupied orbitals with nearly full Cr 1s-3p character -> frozen (not rotated by the ooCMF)
+    S = mol.intor('int1e_ovlp')
+    core_ao = [i for i, l in enumerate(mol.ao_labels()) if l.split()[1] == 'Cr' and l.split()[2][:2] in
+               ('1s', '2s', '3s', '2p', '3p')]
+    SC = S[:, core_ao]
+    PS = SC @ np.linalg.solve(S[np.ix_(core_ao, core_ao)], SC.T)      # S P S, P = projector on the Cr core AOs
+    w, U = np.linalg.eigh(cmf.Cdoc.T @ PS @ cmf.Cdoc)
+    ncr = sum(1 for i in range(mol.natm) if mol.atom_symbol(i) == 'Cr')
+    nfrz = 9 * ncr
+    order = np.argsort(-w)
+    log('Cr core weights of the frozen orbitals: min %.4f (next, kept active: %.4f)' % (w[order[nfrz - 1]], w[order[nfrz]]))
+    Cd = cmf.Cdoc @ U
+    cmf.set_Cfrz(Cd[:, order[:nfrz]].copy())
+    cmf.set_Cdoc(Cd[:, order[nfrz:]].copy())
 cmf.algorithm = 'newton'
 cmf.conv_tol_grad = args.conv_tol_grad
+cmf.conv_tol = args.conv_tol
 cmf.chkfile = os.path.join(out, 'cmf_orbitals.npy')
 cmf.verbose, cmf.stdout = 4, open(os.path.join(out, 'pycmf.log'), 'a')
 if os.path.exists(cmf.chkfile):

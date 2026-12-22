@@ -126,3 +126,15 @@ examples/cr2_32e38o/crga_svp/*.molden
 examples/cr2_32e38o/crga_svp/EXC*/
 examples/cr2_32e38o/crga_svp/PT1*/
 examples/properties/tpsci_soc/fci_limit_cation/
+examples/cr2_32e38o/crga_svp_fz/*.npz
+examples/cr2_32e38o/crga_svp_fz/*.npy
+examples/cr2_32e38o/crga_svp_fz/*.chk
+examples/cr2_32e38o/crga_svp_fz/*.molden
+examples/cr2_32e38o/crga_svp_fz/EXC*/
+examples/cr2_32e38o/crga_svp_fz/PT1*/
+examples/cr2_32e38o/svp_fz/*.npz
+examples/cr2_32e38o/svp_fz/*.npy
+examples/cr2_32e38o/svp_fz/*.chk
+examples/cr2_32e38o/svp_fz/*.molden
+examples/cr2_32e38o/svp_fz/M*/
+examples/cr2_32e38o/svp_fz/EXC*/
