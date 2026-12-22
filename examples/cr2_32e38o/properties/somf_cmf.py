@@ -19,15 +19,16 @@ from pycmf import soc
 p = argparse.ArgumentParser()
 p.add_argument("dir")
 p.add_argument("--mode", default="amfi", choices=["amfi", "full", "1e"])
+p.add_argument("--npz", default="cmf_32e38o.npz", help="active-space file in dir (cmf_25e28o.npz for Cr-Ga)")
 p.add_argument("--out", default=None)
 a = p.parse_args()
 
 orb = np.load(os.path.join(a.dir, "orbitals.npz"))
-d = np.load(os.path.join(a.dir, "cmf_32e38o.npz"))
+d = np.load(os.path.join(a.dir, a.npz))
 geometry = str(orb["geometry"])
 if not os.path.isfile(geometry):
     geometry = os.path.join(here, "..", "..", "data", os.path.basename(geometry))
-mol = gto.M(atom=geometry, basis=str(orb["basis"]), charge=3, spin=6, verbose=0)
+mol = gto.M(atom=geometry, basis=str(orb["basis"]), charge=3, spin=int(orb["spin"]) if "spin" in orb.files else 6, verbose=0)
 ncore, nact = int(d["ncore"]), int(d["nact"])
 C = d["mo_coeff"]
 Cdoc, Cact = C[:, :ncore], C[:, ncore:ncore + nact]

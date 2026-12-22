@@ -28,7 +28,10 @@ here = os.path.dirname(os.path.abspath(__file__))
 p = argparse.ArgumentParser(description=__doc__.split('\n\n')[0], formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument('--basis', default='def2-svp')
 p.add_argument('--auxbasis', default='def2-universal-jkfit', help='density fitting of ROHF and ooCMF')
-p.add_argument('--geometry', default=os.path.join(here, '..', 'data', 'cr2_pantazis.xyz'))
+p.add_argument('--fragment', default='cr2', choices=['cr2', 'crga'],
+               help='cr2: the dimer, (32e,38o), septet ROHF; crga: second Cr replaced by Ga (single-ion fragment of the '
+                    'properties study): Cr 3d4d + the three O clusters, (25e,28o), quartet ROHF, cmf_25e28o.npz')
+p.add_argument('--geometry', default=None, help='default: ../data/cr2_pantazis.xyz or crga_pantazis.xyz')
 p.add_argument('--out', default=None, help='output directory (default: the basis name)')
 p.add_argument('--rohf-chk', default=None, help='ROHF checkpoint to reuse (default: <out>/rohf.chk)')
 p.add_argument('--guess-chk', default=None,
@@ -38,6 +41,10 @@ p.add_argument('--max-memory', type=int, default=12000, help='MB')
 p.add_argument('--threads', type=int, default=None)
 args = p.parse_args()
 out = args.out or args.basis
+if args.geometry is None:
+    args.geometry = os.path.join(here, '..', 'data', 'crga_pantazis.xyz' if args.fragment == 'crga' else 'cr2_pantazis.xyz')
+spin = 3 if args.fragment == 'crga' else 6
+npz_name = 'cmf_25e28o.npz' if args.fragment == 'crga' else 'cmf_32e38o.npz'
 os.makedirs(out, exist_ok=True)
 if args.threads:
     lib.num_threads(args.threads)
@@ -49,7 +56,7 @@ def log(*a):
 
 
 # ---------------------------------------------------------------- ROHF, high spin (S = 3)
-mol = gto.M(atom=args.geometry, basis=args.basis, charge=3, spin=6, max_memory=args.max_memory, verbose=4,
+mol = gto.M(atom=args.geometry, basis=args.basis, charge=3, spin=spin, max_memory=args.max_memory, verbose=4,
             output=os.path.join(out, 'pyscf.log'))
 log('%s: %d AOs, %d electrons' % (args.basis, mol.nao, mol.nelectron))
 mf = scf.ROHF(mol).density_fit(auxbasis=args.auxbasis)
@@ -76,8 +83,12 @@ else:
     mf.chkfile = chk
 
 # ---------------------------------------------------------------- AO-cMF (32e, 38o)
-labels = [['0 Cr 3d', '0 Cr 4d'], ['1 Cr 3d', '1 Cr 4d']] + [['%d O 2p' % i, '%d O 3p' % i] for i in (2, 3, 4)]
-fspace = [(5, 2), (2, 5), (3, 3), (3, 3), (3, 3)]
+if args.fragment == 'crga':
+    labels = [['0 Cr 3d', '0 Cr 4d']] + [['%d O 2p' % i, '%d O 3p' % i] for i in (2, 3, 4)]
+    fspace = [(5, 2), (3, 3), (3, 3), (3, 3)]
+else:
+    labels = [['0 Cr 3d', '0 Cr 4d'], ['1 Cr 3d', '1 Cr 4d']] + [['%d O 2p' % i, '%d O 3p' % i] for i in (2, 3, 4)]
+    fspace = [(5, 2), (2, 5), (3, 3), (3, 3), (3, 3)]
 cmf = pycmf.CMF(mf)
 cmf.set_clusters_from_ao(labels, fspace, guess='spade')
 cmf.algorithm = 'newton'
@@ -95,7 +106,7 @@ log('ooCMF E = %.10f  converged %s' % (e, cmf.converged))
 # ---------------------------------------------------------------- integrals for TPSChem
 # export_fermicg takes h2 from the density-fitted integrals of mf; replace it by the exact (aa|aa), as the
 # Faraday integrals (ints_h2.npy), and h0/h1 by the exact core Coulomb/exchange
-fn = os.path.join(out, 'cmf_32e38o.npz')
+fn = os.path.join(out, npz_name)
 cmf.export_fermicg(fn)
 d = dict(np.load(fn))
 ncore, nact = int(d['ncore']), int(d['nact'])
@@ -113,7 +124,7 @@ log('wrote %s (exact two-electron integrals)' % fn)
 
 np.savez(os.path.join(out, 'orbitals.npz'), Cdoc=Ccore, Cact=Cact, Cvir=C[:, ncore + nact:],
          clusters=np.concatenate([np.full(len(c), i) for i, c in enumerate(cmf.clusters)]),
-         fspace=np.array(fspace), basis=args.basis, auxbasis=args.auxbasis, geometry=os.path.abspath(args.geometry),
+         fspace=np.array(fspace), basis=args.basis, auxbasis=args.auxbasis, geometry=os.path.abspath(args.geometry), spin=spin,
          e_cmf=e)
 molden.from_mo(mol, os.path.join(out, 'cmf.molden'), Cact)
 json.dump({'basis': args.basis, 'nao': mol.nao, 'e_rohf': mf.e_tot, 'e_cmf': e, 'converged': bool(cmf.converged),

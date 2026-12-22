@@ -15,7 +15,8 @@
 # - total M_S selectable (TPSCI_MS = 2 M_S, default 0): M_S = 1 runs give the M_S = 1 components directly.
 #
 # Settings: TPSCI_M (25), TPSCI_DELTA (3), TPSCI_NROOTS (24), TPSCI_NEXC (10), TPSCI_CT (1: add the transfer
-# sectors), TPSCI_MS (0), TPSCI_THRESHS (1e-3), TPSCI_MAX_MEM_CI (8 GB), TPSCI_PT2 (0).
+# sectors), TPSCI_MS (2M_S, default 0 or 1), TPSCI_THRESHS (1e-3), TPSCI_MAX_MEM_CI (8 GB), TPSCI_PT2 (0), TPSCI_RDMS
+# (0; 1: rdms_tNN.npz with the spin-free RDMs of every root, as tpsci_m.jl, for tpsci_pdft.py --all-roots).
 # Output: cluster_bases.jld2 (reused on restart), tpsci_tNN.jld2 (v0a, e0a, e2a, s2: checkpoint per threshold),
 # summary.txt (energies above the lowest root in cm-1 and <S^2> of every root).
 using TPSChem
@@ -28,6 +29,7 @@ using Printf
 using LinearAlgebra
 using StaticArrays
 using OrderedCollections
+include(joinpath(@__DIR__, "..", "tpsci_rdm_tools.jl"))
 
 """
 Cluster basis built M_s sector by M_s sector and spin complete: for each electron count n (reference +- delta), go
@@ -90,10 +92,11 @@ delta = parse(Int, get(ENV, "TPSCI_DELTA", "3"))
 nroots = parse(Int, get(ENV, "TPSCI_NROOTS", "24"))
 nexc = parse(Int, get(ENV, "TPSCI_NEXC", "10"))
 add_ct = get(ENV, "TPSCI_CT", "1") == "1"
-ms2 = parse(Int, get(ENV, "TPSCI_MS", "0"))
+ms2_env = get(ENV, "TPSCI_MS", "")
 threshs = parse.(Float64, split(get(ENV, "TPSCI_THRESHS", "1e-3"), ","))
 max_mem_ci = parse(Float64, get(ENV, "TPSCI_MAX_MEM_CI", "8"))
 do_pt2 = get(ENV, "TPSCI_PT2", "0") == "1"
+do_rdms = get(ENV, "TPSCI_RDMS", "0") == "1"   # spin-free 1-, 2-RDMs of every root (rdms_tNN.npz, for tpsci_pdft.py)
 M_hi = parse(Int, get(ENV, "TPSCI_M_HI", "3"))
 const CM = 219474.6313705
 
@@ -102,8 +105,21 @@ ints = InCoreInts(first(d["h0"]), d["h1"], d["h2"])
 nclus = maximum(d["cluster_index"])
 clusters = [MOCluster(i, findall(==(i), d["cluster_index"])) for i in 1:nclus]
 fs = [Tuple(d["fspace"][i, :]) for i in 1:nclus]
-# M_S = ms2/2: flip ms2/2 beta electrons of Cr B (reference (2,5)) to alpha
-fs[2] = (fs[2][1] + ms2 ÷ 2, fs[2][2] - ms2 ÷ 2)
+# metal clusters: the open-shell clusters of the reference (Cr A, Cr B in the dimer; the Cr of the Cr-Ga fragment)
+metals = [i for i in 1:nclus if fs[i][1] != fs[i][2]]
+# target M_S (2M_S = ms2): TPSCI_MS, default the lowest (0 or 1/2), reached by spin flips on the metal clusters
+ms2 = isempty(ms2_env) ? mod(sum(f[1] - f[2] for f in fs), 2) : parse(Int, ms2_env)
+cur = sum(f[1] - f[2] for f in fs)
+while cur != ms2
+    global cur
+    if cur > ms2
+        k = argmax([i in metals ? fs[i][1] - fs[i][2] : typemin(Int) for i in 1:nclus])
+        fs[k] = (fs[k][1] - 1, fs[k][2] + 1); cur -= 2
+    else
+        k = argmax([i in metals ? fs[i][2] - fs[i][1] : typemin(Int) for i in 1:nclus])
+        fs[k] = (fs[k][1] + 1, fs[k][2] - 1); cur += 2
+    end
+end
 init_fspace = FockConfig(fs)
 rdm1a, rdm1b = d["rdm1a"], d["rdm1b"]
 @printf(" %d clusters %s, reference %s (2M_S = %d)\n M = %d per (na,nb) sector, delta = %d, roots = %d, nexc = %d, CT %s, thresholds %s\n",
@@ -150,8 +166,11 @@ for (f, kind) in focks
     all(hasbasis(c, f[c]) for c in 1:nclus) || continue
     TPSChem.add_fockconfig!(ci_vector, f)
     if kind == :spin
-        for i in 1:min(nexc, nstates(1, f[1])), j in 1:min(nexc, nstates(2, f[2]))
-            ci_vector.data[f][TPSChem.ClusterConfig([i; j; ones(Int, nclus - 2)])] = zeros(MVector{nroots,Float64})
+        all(f[k] == init_fspace[k] for k in 1:nclus if !(k in metals)) || continue
+        for idx in Iterators.product([1:min(nexc, nstates(m, f[m])) for m in metals]...)
+            conf = ones(Int, nclus)
+            conf[metals] .= collect(idx)
+            ci_vector.data[f][TPSChem.ClusterConfig(conf)] = zeros(MVector{nroots,Float64})
         end
     else
         ci_vector.data[f][TPSChem.ClusterConfig(ones(Int, nclus))] = zeros(MVector{nroots,Float64})
@@ -193,5 +212,20 @@ for (k, thr) in enumerate(threshs)
             minimum(e) + ints.h0, join(@sprintf("%.3f", (x - minimum(e)) * CM) for x in e),
             join(@sprintf("%.4f", x) for x in s2), join(@sprintf("%.10f", x) for x in e2a))
     flush(summary); flush(stdout)
+    if do_rdms && !isfile(joinpath(outdir, "rdms_$tag.npz"))
+        offsets = cumsum([0; [length(c) for c in clusters[1:end-1]]])
+        n = sum(length(c) for c in clusters)
+        nel = sum(sum(f) for f in init_fspace.config)
+        @time dm2 = intercluster_2rdm(v0a, cluster_ops, offsets)
+        @time oncluster_2rdm!(dm2, v0a, cluster_bases, offsets)
+        dm1 = cat([sum(dm2[:, q, :, q, r] for q in 1:n) / (nel - 1) for r in 1:nroots]..., dims=3)
+        e_rdm = [ints.h0 + sum(ints.h1 .* dm1[:, :, r]) + 0.5 * sum(ints.h2 .* permutedims(dm2[:, :, :, :, r], (1, 3, 2, 4)))
+                 for r in 1:nroots]
+        @printf(" RDM energies - TPSCI energies: max %.1e\n", maximum(abs.(e_rdm .- e .- ints.h0)))
+        npzwrite(joinpath(outdir, "rdms_$tag.npz"), Dict("energies" => e .+ ints.h0, "e2a" => collect(e2a), "s2" => s2,
+                                                         "dm1" => dm1, "dm2" => dm2, "thresh" => [thr], "M" => [M],
+                                                         "ncfg" => [length(v0a)]))
+        @printf(" wrote %s\n", joinpath(outdir, "rdms_$tag.npz")); flush(stdout)
+    end
 end
 close(summary)

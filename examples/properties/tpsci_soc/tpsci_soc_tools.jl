@@ -44,11 +44,15 @@ function splus(psi::TPSChem.TPSCIstate{T,N,R}, cluster_ops) where {T,N,R}
     return out
 end
 
-"""<psi_k| S^2 |psi_l> of M_S = 0 states (= <S+ psi_k | S+ psi_l>, since S^2 = S- S+ + S_z^2 + S_z) and the raw S+ psi."""
+"""2 M_S of a TPSCI state (all its Fock sectors share it)."""
+ms2_of(psi) = (f = first(keys(psi.data)); Int(sum(x[1] - x[2] for x in f.config)))
+
+"""<psi_k| S^2 |psi_l> (= <S+ psi_k | S+ psi_l> + M(M+1), since S^2 = S- S+ + S_z^2 + S_z) and the raw S+ psi."""
 function s2_matrix(psi::TPSChem.TPSCIstate{T,N,R}, cluster_ops) where {T,N,R}
     psi1 = splus(psi, cluster_ops)
     c1 = TPSChem.get_vector(psi1)
-    return c1' * c1, psi1
+    m = ms2_of(psi) / 2
+    return c1' * c1 + m * (m + 1) * I, psi1
 end
 
 """

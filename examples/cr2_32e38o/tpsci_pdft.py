@@ -24,6 +24,8 @@ p.add_argument('--functionals', default=FUNCTIONALS)
 p.add_argument('--grids-level', type=int, default=3)
 p.add_argument('--rohf-chk', default=None, help='default: <dir>/rohf.chk')
 p.add_argument('--max-memory', type=int, default=10000, help='MB')
+p.add_argument('--all-roots', action='store_true',
+               help='PDFT energy of every root (excited states, SI-SOC diagonals): writes <file>_pdft_roots.json')
 args = p.parse_args()
 t0 = time.time()
 
@@ -44,7 +46,8 @@ orb = np.load(os.path.join(args.dir, 'orbitals.npz'))
 geometry = str(orb['geometry'])
 if not os.path.isfile(geometry):   # absolute path of the machine that wrote orbitals.npz: use the repository's copy
     geometry = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', os.path.basename(geometry))
-mol = gto.M(atom=geometry, basis=str(orb['basis']), charge=3, spin=6, max_memory=args.max_memory, verbose=0)
+mol = gto.M(atom=geometry, basis=str(orb['basis']), charge=3, spin=int(orb['spin']) if 'spin' in orb.files else 6,
+            max_memory=args.max_memory, verbose=0)
 mf = scf.ROHF(mol).density_fit(auxbasis=str(orb['auxbasis']))
 chk = args.rohf_chk or os.path.join(args.dir, 'rohf.chk')
 mf.__dict__.update(lib.chkfile.load(chk, 'scf'))
@@ -59,6 +62,22 @@ h0_a, h1_a, h2_a, orbs = cmf.get_active_hamiltonian()
 assert list(orbs) == list(range(orb['Cact'].shape[1])), 'active orbitals must be in cluster order'
 functionals = args.functionals.split(',')
 log('%s, (%de, %do), %d functionals' % (orb['basis'], sum(map(sum, fspace)), len(orbs), len(functionals)))
+
+if args.all_roots:
+    for fn in args.rdms:
+        d = np.load(fn)
+        e, dm1s, dm2s = pdft.load_tpsci_rdms(fn)
+        e2 = np.asarray(d['e2a']).ravel() if 'e2a' in d.files else np.zeros_like(e)
+        s2 = np.asarray(d['s2']).ravel()
+        rdms = {r: (dm1s[r], dm2s[r]) for r in range(len(e))}
+        scan = pdft.functional_scan(cmf, rdms, functionals, grids_level=args.grids_level)
+        out = {'file': fn, 'e_tpsci': list(map(float, e)), 'e2': list(map(float, e2)), 's2': list(map(float, s2)),
+               'e_rdm_df': [float(scan['wfn'][0][r]) for r in range(len(e))]}
+        for x in functionals:
+            out['e_pdft_' + x] = [float(scan[x][0][r]) for r in range(len(e))]
+        json.dump(out, open(os.path.splitext(fn)[0] + '_pdft_roots.json', 'w'), indent=1)
+        log('%s: %d roots, wrote %s' % (fn, len(e), os.path.splitext(fn)[0] + '_pdft_roots.json'))
+    raise SystemExit(0)
 
 rows = []
 for fn in args.rdms:

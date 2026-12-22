@@ -47,8 +47,10 @@ def purify(t, s2mat, e):
     selected CI leaves mixed), then re-diagonalize the spin-free H within each spin. Returns spins, energies, dsf, tz,
     x (rotated; x renormalized with the new S) and the S^2 residual (leakage out of the root space)."""
     s2v = t["s2"]
+    Mz = float(np.ravel(t["ms2"])[0]) / 2 if "ms2" in t.files else 0.0   # M_S of the states
+    nn = lambda S: S * (S + 1) - Mz * (Mz + 1)                              # |S+ |S, M>|^2
     xs = t["x_scale"] if "x_scale" in t.files else np.array(
-        [1 / np.sqrt(S * (S + 1)) if S > 0.5 else 0.0 for S in spin_of(s2v)])
+        [1 / np.sqrt(nn(S)) if nn(S) > 0.25 else 0.0 for S in spin_of(s2v)])
     xraw = np.where(xs[:, None, None, None] > 0, t["x"] / np.where(xs > 0, xs, 1)[:, None, None, None], 0.0)
     w, U = np.linalg.eigh(0.5 * (s2mat + s2mat.T))
     S = np.round(2 * spin_of(w)) / 2
@@ -63,7 +65,7 @@ def purify(t, s2mat, e):
     W, enew, S = W[:, o], enew[o], S[o]
     rot = lambda A: np.einsum("kI,lJ,klpq->IJpq", W, W, A, optimize=True)
     xr = rot(xraw)
-    scale = np.array([1 / np.sqrt(v * (v + 1)) if v > 0 else 0.0 for v in S])
+    scale = np.array([1 / np.sqrt(nn(v)) if nn(v) > 0.25 else 0.0 for v in S])
     return S, enew, rot(t["dsf"]), rot(t["tz"]), xr * scale[:, None, None, None], leak, W
 
 
