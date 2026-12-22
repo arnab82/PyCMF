@@ -37,7 +37,7 @@ Missing (no spin-orbit code in pycmf or TPSChem.jl):
 | 1 | spin ladder E(S), S = 0..3, Lande interval rule, biquadratic j [S(S+1)]^2 | existing 4 roots | fit only | J study |
 | 2 | spin populations, local spins <S_A.S_B>, <S_A^2>, spin density plots | 1-, 2-RDMs | small | Mulliken of ROHF/cMF |
 | 3 | ligand-field excited states: 4A2 -> 4T2/4T1 on one Cr, 2E/2T1 spin flips, exchange-split pair states | TPSCI with more roots per S | none (more roots, state-specific Fock sectors) | absorption / luminescence of Cr(III) pairs (Gudel et al.) |
-| 4 | single-ion ZFS of Cr(III) (D, E) | SI-SOC on one Cr: the monomer model and the dimer's local states | 1-3 | CASSCF/NEVPT2-SOC (pyscf), EPR of mononuclear Cr(III) tacn complexes |
+| 4 | single-ion ZFS of Cr(III) (D, E) | SI-SOC on one Cr: the monomer model and the dimer's local states | 1-3 | Cr-Ga fragment by cMF/TPSCI SI-SOC; the dimer's local states; EPR (D_loc +0.80 from the multiplet D's) |
 | 5 | ZFS of the S = 1, 2, 3 multiplets, anisotropic exchange tensor D_AB, antisymmetric (DM) exchange if allowed by the D3h symmetry | SI-SOC on the dimer, projection | 1-4 | EPR of the dimer if published; the local-D + dipolar model |
 | 6 | g tensors of each multiplet | SI-SOC + Zeeman | 4 | g about 1.98 of Cr(III) |
 | 7 | chi T(T), M(H) | spin Hamiltonian from 1, 5, 6 | small | measured susceptibility (the source of J = -66) |
@@ -55,7 +55,8 @@ on the monomer first.
 2. Excited states: TPSCI with more roots per spin (nroots 8-20, spin-resolved), at M = 25 first. Assign states by
    cluster-state character (which Cr is excited, which ligand-field state). Cheap to test, decides the SI space.
 3. SOC pipeline on a monomer: [Cr(OH)3(tmtacn)] or CrF6^3- model with a CAS(3,5) or (3,10) space, SOMF integrals,
-   SI-SOC, D and E, compared with pyscf CASSCF-SOC (or literature CASSCF/NEVPT2). Unit tests in pycmf/tests.
+   SI-SOC, D and E (the CASCI SI-SOC of pycmf.soc only as a check of the integrals and the SI code; the methods of
+   the study are TPSCI, TPSCI-PDFT, cMF-PT1-PDFT and cMF-QDPT2, no CASSCF/NEVPT2). Unit tests in pycmf/tests.
 4. TPSCI transition densities (spin-adapted), validated: TPSCI with all cluster states = FCI-like limit on a tiny
    two-center model where a direct CASCI-SOC is possible.
 5. Dimer SI-SOC: ZFS of S = 1..3, anisotropic exchange by projection, g tensors; convergence with M and with the
@@ -71,7 +72,8 @@ Compute: phases 1-3 fit in the cloud container (15 GB); dimer TPSCI with many ro
 1. Introduction: magnetic anisotropy of exchange-coupled pairs; cluster-based wavefunctions for polynuclear complexes.
 2. Methods: cMF/TPSCI, PT2, PDFT; spin-adapted transition densities in the cluster basis; SOMF and SI-SOC;
    effective spin Hamiltonian by projection.
-3. Validation: monomer ZFS against CASSCF/NEVPT2-SOC; FCI-limit test of the transition densities.
+3. Validation: FCI-limit test of the TPSCI transition densities (exact against CASCI SI-SOC); point-dipole limits
+   of the spin-spin term; single-ion D of the Cr-Ga fragment by cMF/TPSCI against the dimer's local D and experiment.
 4. Results: isotropic exchange and its M convergence (from the J study); spin ladder and biquadratic exchange; spin
    populations; ligand-field and pair excited states; ZFS, anisotropic exchange, g tensors; susceptibility vs
    experiment.

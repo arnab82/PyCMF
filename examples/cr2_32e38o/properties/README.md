@@ -150,8 +150,11 @@ the ROHF/AVAS orbitals (`--casci`), i.e. ligand-field quality.
 
 The spin-free CASCI puts 4T2 at 30,600 cm-1 and 2E at 18,300 cm-1, far above typical Cr(III) N/O values (4T2 ~
 19-21k, 2E ~ 13.5-14.5k cm-1): without orbital relaxation and dynamic correlation the ligand field is too strong,
-and D(SOC), dominated by 4T2 and the doublets, is too small. The next steps for a reference D_loc are
-SA-CASSCF + NEVPT2 diagonal energies (Big Red) or the same on a smaller monomer model.
+and D(SOC), dominated by 4T2 and the doublets, is too small. This CASCI number only checks the SOMF integrals and
+the SI machinery (soc.si_soc); the study's D_loc comes from Arnab's methods (TPSCI, TPSCI-PDFT, cMF-PT1-PDFT,
+cMF-QDPT2), not from CASSCF/NEVPT2: (i) the Cr-Ga fragment through cMF + TPSCI with the ligand-field roots and the
+TPSCI SI-SOC, spin-free energies from TPSCI / TPSCI+PT2 / cMF-QDPT2; (ii) the dimer's own local states (r60: the
+4T2 x 4A2 pair states), with D_loc from D1, D2, D3 by the projection of exp_zfs.py.
 
 ### What the dimer ZFS needs (phase 2 before phase 5)
 
