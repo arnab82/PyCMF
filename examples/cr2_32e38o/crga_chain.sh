@@ -7,7 +7,7 @@ here=$(cd "$(dirname "$0")" && pwd); cd "$here"
 : "${TPSCHEM:?set TPSCHEM}"
 M=${M:-25}; M_HI=${M_HI:-10}; NROOTS=${NROOTS:-18}; NEXC=${NEXC:-10}
 D=crga_svp; X=$D/EXC_M${M}_R${NROOTS}; P=$D/PT1_M${M}_R${NROOTS}
-jl() { JULIA_PKG_SERVER="" julia --heap-size-hint=${HEAP:-12G} --project="$TPSCHEM" -t ${THREADS:-4} "$@"; }
+jl() { TPSCHEM_OPS_BUILD_THREADS=${TPSCHEM_OPS_BUILD_THREADS:-1} JULIA_PKG_SERVER="" julia --heap-size-hint=${HEAP:-12G} --project="$TPSCHEM" -t ${THREADS:-4} "$@"; }
 [ -f $D/cmf_25e28o.npz ] || { echo "integrals missing: make_integrals.py --fragment crga --out $D"; exit 1; }
 mkdir -p $X $P
 [ -f $X/rdms_t00.npz ] || TPSCI_M=$M TPSCI_M_HI=$M_HI TPSCI_NROOTS=$NROOTS TPSCI_NEXC=$NEXC TPSCI_PT2=1 TPSCI_RDMS=1 \
