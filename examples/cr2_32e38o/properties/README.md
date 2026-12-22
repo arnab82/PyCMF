@@ -206,3 +206,26 @@ pairs). `tpsci_si_soc.py` now rotates the roots into S^2 eigenstates within thei
 the Gram matrix of S+ psi, saved by tpsci_soc_densities.jl as s2mat or computed by tpsci_s2_matrix.jl) and
 re-diagonalizes H within each spin; checked by mixing an S = 1 and an S = 2 root by 35 deg (SO levels back to 1e-6 cm-1)
 and on the M = 4 run (Tz/X consistency 5.7e-3 -> 5.4e-4: even the ground roots carry ~0.5% S = 1/2 mixing).
+
+## Literature: computed J and D for this complex (search snippets / abstracts, Dec 2026)
+
+J (H = -2J SA.SB), cm-1; experiment -66 (susceptibility), -64 with j = 1.6 (optical):
+
+| method | J | source |
+|---|---|---|
+| CASSCF (6e,10o), metal only | -16.8 | Pantazis et al., JCTC 15, 938 (2019) |
+| NEVPT2 on CASSCF(6e,10o) (SC / FIC) | -31.8 / -35.3 | same |
+| DMRG-SCF (30e,22o) | -23.9 (quoted by the TPSCI paper; "short of quantitative") | same |
+| TPSCI (Mayhall group) | -31.3 | arXiv 2403.06913 |
+| this work: TPSCI var / +PT2, M = 50, 6e-4 | -22.8 / -25.6 | results_svp |
+| this work: TPSCI-PDFT, 12 functionals, M = 50 | -32.2 to -38.2 | results_svp |
+| this work: PT1-cMF-PDFT | -15.4 to -19.7 | results_svp |
+
+So TPSCI-PDFT is at the NEVPT2 level (-32 to -35) with the (32e,38o) space; TPSCI+PT2 between DMRG-SCF and NEVPT2.
+None reaches -66.
+
+D: Bennie, Collison, McDouall, JCTC 8, 4915 (2012): B3LYP gives a wrong ladder (S = 0 < 3 < 1 < 2) and poor D;
+CASSCF + QDPT reproduces D of all S "qualitatively"; state-optimized orbitals better than state-averaged; spin-spin
+coupling essential for the sign and magnitude of D; E ~ 0 (C3h, as the experimental analysis). No D numbers in the
+abstracts: the full text is needed. Liakos, Ganyushin, Neese, Inorg. Chem. 48, 10572 (2009), [Cr(H2O)6]2+/3+: SSC
+~16% of D (Cr(II)); our Cr-Ga CASCI check gives SSC 26% of D_loc (+0.14 of +0.52).
