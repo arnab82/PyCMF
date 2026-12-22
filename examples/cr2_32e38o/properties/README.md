@@ -229,3 +229,20 @@ CASSCF + QDPT reproduces D of all S "qualitatively"; state-optimized orbitals be
 coupling essential for the sign and magnitude of D; E ~ 0 (C3h, as the experimental analysis). No D numbers in the
 abstracts: the full text is needed. Liakos, Ganyushin, Neese, Inorg. Chem. 48, 10572 (2009), [Cr(H2O)6]2+/3+: SSC
 ~16% of D (Cr(II)); our Cr-Ga CASCI check gives SSC 26% of D_loc (+0.14 of +0.52).
+
+### Dimer SI-SOC, old orbitals (Cr 3p in the clusters), Big Red r24: M = 25 all spins full, 24 roots, 1e-3
+
+Job 9556508: 15 h 35 min, 7.5 GB peak (one-body cluster operators for the densities). Spin purification: max
+|<S^2> - S(S+1)| 1.05 -> 2e-5. Ground multiplets (no 4T2 pair states in the 24 roots, no spin-spin):
+
+| S | D / cm-1 | E / cm-1 | g | experiment D |
+|---|---|---|---|---|
+| 1 | +0.036 | 0.005 | 2.0023 | -2.25 |
+| 2 | +0.001 | 0.000 | 2.0023 | -0.08 |
+| 3 | -0.006 | 0.001 | 2.0023 | +0.23 |
+
+The 2E/2T1 x 4A2 pair states alone leave the ground multiplets essentially unsplit (and g = g_e): the D's need the
+4T2 x 4A2 pair states (r60) and the dipolar pair term (D_AB = -0.094 cm-1, D1 = 5.1 D_AB). The anti-Hermitian part of
+H is 0.045 cm-1 here (residual spin impurity of the large TPSCI, Tz/X 1.3e-3), as large as these D's: they are not
+resolved; it matters little once the 4T2 contributions (~cm-1) are in. Same with the Cr 3p removed from h_SO.
+Superseded by the frozen-core orbitals (r24/r60 to be rerun on them).
