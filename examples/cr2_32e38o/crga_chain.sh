@@ -1,11 +1,11 @@
 #!/bin/bash
 # Single-ion D of Cr from the Cr-Ga fragment with every diagonal of the study (properties README): after
 # make_integrals.py --fragment crga --out crga_svp. Steps are skipped when their output exists (resumable).
-#   TPSCHEM=/path/to/TPSChem.jl ./crga_chain.sh            # M = 25 per M_s sector (10 for spins above ref + 1/2), 18 roots
+#   TPSCHEM=/path/to/TPSChem.jl ./crga_chain.sh            # M = 20 per M_s sector (8 above ref + 1/2), 18 roots, 20 seeded Cr states (all 15 ligand-field states)
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd); cd "$here"
 : "${TPSCHEM:?set TPSCHEM}"
-M=${M:-25}; M_HI=${M_HI:-10}; NROOTS=${NROOTS:-18}; NEXC=${NEXC:-10}
+M=${M:-20}; M_HI=${M_HI:-8}; NROOTS=${NROOTS:-18}; NEXC=${NEXC:-20}   # 15 GB cloud: M = 25 runs out of memory in the cluster operators
 D=crga_svp; X=$D/EXC_M${M}_R${NROOTS}; P=$D/PT1_M${M}_R${NROOTS}
 jl() { TPSCHEM_OPS_BUILD_THREADS=${TPSCHEM_OPS_BUILD_THREADS:-1} JULIA_PKG_SERVER="" julia --heap-size-hint=${HEAP:-12G} --project="$TPSCHEM" -t ${THREADS:-4} "$@"; }
 [ -f $D/cmf_25e28o.npz ] || { echo "integrals missing: make_integrals.py --fragment crga --out $D"; exit 1; }
