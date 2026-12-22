@@ -2,8 +2,8 @@
 # PT1-cMF (ligand-field model space) with 24 roots for the Cr-Ga comparison, then its PDFT and the D table
 cd "$(dirname "$0")/.."
 X=crga_svp/EXC_M20_R18; P=crga_svp/PT1_M20_R24; mkdir -p $P
-jl() { TPSCHEM_OPS_BUILD_THREADS=1 JULIA_PKG_SERVER="" julia --heap-size-hint=12G --project=/home/user/TPSChem.jl -t 4 "$@"; }
-[ -f $P/rdms_pt1.npz ] || TPSPT1_M=20 TPSPT1_NEXC=30 TPSPT1_NROOTS=24 TPSPT1_BASES=$X/cluster_bases.jld2 \
+jl() { TPSCHEM_OPS_BUILD_THREADS=1 JULIA_PKG_SERVER="" julia --heap-size-hint=10G --project=/home/user/TPSChem.jl -t ${THREADS:-2} "$@"; }
+[ -f $P/rdms_pt1.npz ] || TPSPT1_RDM_PARTS=${TPSPT1_RDM_PARTS:-32} TPSPT1_M=20 TPSPT1_NEXC=30 TPSPT1_NROOTS=24 TPSPT1_BASES=$X/cluster_bases.jld2 \
     jl tps_pt1_m.jl crga_svp/cmf_25e28o.npz $P >> $P/pt1.log 2>&1 || { echo "PT1-cMF failed"; exit 1; }
 [ -f $P/rdms_pt1_pdft_roots.json ] || python3 -u tpsci_pdft.py crga_svp $P/rdms_pt1.npz --all-roots >> $P/pdft.log 2>&1 || { echo "PT1-PDFT failed"; exit 1; }
 python3 - $P <<'PY'
