@@ -4,11 +4,15 @@
 #
 #   ./status.sh               # Cr2 threshold scan (svp/scan_f100) and the older svp/M<M> runs
 #   ./status.sh foi           # Cr2 scan with fixed thresh_foi (svp/scan_foi*)
-#   ./status.sh cu            # Cu acetate (cu_svp/scan_f100)
+#   ./status.sh cu            # Cu acetate def2-SVP (cu_svp/scan_*)
+#   ./status.sh cu_tzvp       # Cu acetate def2-TZVP (cu_tzvp/scan_*), with the integrals job's last lines
 set -u
 WORKDIR=${WORKDIR:-/N/scratch/$USER/cr2_svp}
 case "${1:-cr2}" in
-    cu) roots=("$WORKDIR/cu_svp/scan_f100") ;;
+    cu) roots=($(ls -d "$WORKDIR"/cu_svp/scan_* 2>/dev/null)) ;;
+    cu_tzvp) roots=($(ls -d "$WORKDIR"/cu_tzvp/scan_* 2>/dev/null))
+             echo "== cu_tzvp integrals:"; tail -3 "$WORKDIR/cu_tzvp/integrals.log" 2>/dev/null
+             grep -a "iter\|gnorm\||g|" "$WORKDIR/cu_tzvp/pycmf.log" 2>/dev/null | tail -2; echo ;;
     foi) roots=($(ls -d "$WORKDIR"/svp/scan_foi* 2>/dev/null)) ;;
     *)  roots=("$WORKDIR/svp/scan_f100" "$WORKDIR/svp") ;;
 esac

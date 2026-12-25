@@ -87,3 +87,15 @@ from them, E(cMF) = -4338.7772571733); the other jobs wait for it. Outputs in `$
 ```bash
 ACCOUNT=r01859 ./submit_cu.sh              # setup.sh must have been run once (it has, for Cr2)
 ```
+
+## Cu acetate in def2-TZVP with tighter thresholds (`submit_cu_tzvp.sh`)
+
+TPSCI 1e-3 -> 8e-4 -> 6e-4 -> 4e-4 -> 2e-4 -> 1e-4 with a fixed thresh_foi = 1e-6, 2 roots, PT2 and TPSCI-PDFT at
+every threshold, PT1-cMF-PDFT; M = 25, 50. The def2-TZVP integrals (744 AOs) come first (`cu_tzvp_integrals.sbatch`:
+ROHF from the SVP ROHF, ooCMF to |g| < 1e-5, 200G / 96 cores); the scan jobs wait for it.
+
+```bash
+ACCOUNT=r01859 ./submit_cu_tzvp.sh                         # def2-TZVP
+BASIS=svp STEPS=scan ACCOUNT=r01859 ./submit_cu_tzvp.sh    # the same thresholds in def2-SVP, for the basis effect
+./status.sh cu_tzvp                                        # or ./status.sh cu
+```
